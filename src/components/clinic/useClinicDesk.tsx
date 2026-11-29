@@ -208,7 +208,7 @@ export function useClinicDesk(props: ClinicDeskProps) {
   }, [selectedCase]);
 
   // Bệnh chuyển nặng: the illness worsens one stage per PROGRESSION_STAGE_MS the patient waits, until the stamp.
-  // shortcut: the clock only pauses while the browser tab is hidden, not while a Tàng Thư Các overlay is open.
+  // The clock pauses while the tab is hidden or any modal (title gate, Tàng Thư Các, Bản Đồ Làng…) covers the desk.
   const [waitStage, setWaitStage] = useState(0);
   const waitElapsedRef = useRef(0);
   const outcomeRef = useRef(outcome);
@@ -219,6 +219,7 @@ export function useClinicDesk(props: ClinicDeskProps) {
     if (selectedCase.crisis) return;
     const id = window.setInterval(() => {
       if (document.visibilityState !== 'visible' || outcomeRef.current) return;
+      if (document.querySelector('[aria-modal="true"]')) return;
       waitElapsedRef.current += 1000;
       const stage = Math.min(MAX_PROGRESSION_STAGE, Math.floor(waitElapsedRef.current / PROGRESSION_STAGE_MS));
       setWaitStage((cur) => (stage > cur ? stage : cur));
