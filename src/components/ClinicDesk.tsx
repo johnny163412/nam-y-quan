@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { apothecaryAudio } from '../engine/audio';
 import { FloatingJuiceLayer } from './FloatingJuiceLayer';
 import { buildFollowUpCase, dueFollowUps } from '../engine/followUp';
@@ -13,6 +13,7 @@ import { PaperFoldOverlay } from './PaperFoldOverlay';
 import { AntiqueIcon } from './svg/AntiqueIcons';
 import { CaseDirectoryModal } from './clinic/CaseDirectoryModal';
 import { FollowUpLetterModal } from './clinic/FollowUpLetterModal';
+import { VillageMapModal } from './clinic/VillageMapModal';
 import { TabletopDesk } from './clinic/TabletopDesk';
 import { ROOM_NODES } from './clinic/clinicConstants';
 import { ClinicDeskProps, useClinicDesk } from './clinic/useClinicDesk';
@@ -84,6 +85,7 @@ export const ClinicDesk: React.FC<ClinicDeskProps> = (props) => {
     crisesAttended,
     slots
   } = ctx;
+  const [showVillageMap, setShowVillageMap] = useState(false);
   const todayKey = dailyKey();
   const todayResult = dailyResults[todayKey];
   return (
@@ -107,6 +109,17 @@ export const ClinicDesk: React.FC<ClinicDeskProps> = (props) => {
             }}
           >
             <AntiqueIcon name="scroll" size={13} /> <span>Ca &amp; Sổ Y Án</span>
+          </button>
+          <button
+            type="button"
+            className="hud-scroll-btn"
+            onClick={() => {
+              apothecaryAudio.playPageTurn();
+              setShowVillageMap(true);
+            }}
+            title="Mở Bản Đồ Thủy Mặc Làng Bình Giang — xem các mái nhà đã thắp đèn"
+          >
+            <AntiqueIcon name="yin-yang" size={13} /> <span>Bản Đồ Làng</span>
           </button>
           <button
             type="button"
@@ -293,6 +306,20 @@ export const ClinicDesk: React.FC<ClinicDeskProps> = (props) => {
       </nav>
 
       {/* Directory Drawer Modal (Mục Lục Ca, Y Đức & Sổ Y Án) */}
+      {showVillageMap && (
+        <VillageMapModal
+          completedCases={completedCases}
+          caseLedger={caseLedger}
+          pendingFollowUps={pendingFollowUps}
+          currentCaseId={selectedCase.id}
+          onSelectCase={(pCase) => {
+            setActiveChapter(pCase.chapter);
+            loadPatient(pCase, true);
+          }}
+          onClose={() => setShowVillageMap(false)}
+        />
+      )}
+
       {showDirectoryModal && (
         <CaseDirectoryModal
           yDucPoints={yDucPoints}

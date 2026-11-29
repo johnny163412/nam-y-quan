@@ -56,11 +56,11 @@ export const ApothecaryVfxCanvas: React.FC<ApothecaryVfxCanvasProps> = ({
     const particles: VfxParticle[] = [];
 
     const spawnSteam = (initial = false) => {
-      // Positioned cleanly around spout / wok herbs
-      const originX = mode === 'hearth' ? w * 0.61 : w * 0.50;
-      const originY = mode === 'hearth' ? h * 0.36 : h * 0.56;
+      // Calibrated to the new terracotta pot spout & lid in decoction-stove.webp
+      const originX = mode === 'hearth' ? w * 0.44 : w * 0.50;
+      const originY = mode === 'hearth' ? h * 0.37 : h * 0.56;
       particles.push({
-        x: originX + (Math.random() - 0.5) * (mode === 'hearth' ? 18 : 72),
+        x: originX + (Math.random() - 0.5) * (mode === 'hearth' ? 32 : 72),
         y: originY - (initial ? Math.random() * h * 0.35 : 0),
         vx: (Math.random() - 0.45) * 0.35,
         vy: -(0.55 + Math.random() * 0.65),
@@ -75,10 +75,11 @@ export const ApothecaryVfxCanvas: React.FC<ApothecaryVfxCanvasProps> = ({
     };
 
     const spawnSpark = (strong = false) => {
-      const originX = mode === 'hearth' ? w * 0.72 : w * 0.48;
-      const originY = mode === 'hearth' ? h * 0.84 : h * 0.78;
+      // Calibrated to the glowing charcoal brazier mouth in decoction-stove.webp
+      const originX = mode === 'hearth' ? w * 0.36 : w * 0.48;
+      const originY = mode === 'hearth' ? h * 0.83 : h * 0.78;
       particles.push({
-        x: originX + (Math.random() - 0.5) * 68,
+        x: originX + (Math.random() - 0.5) * 44,
         y: originY + (Math.random() - 0.5) * 14,
         vx: (Math.random() - 0.6) * (strong ? 2.4 : 1.1),
         vy: -(1.4 + Math.random() * (strong ? 2.8 : 1.5)),
@@ -143,8 +144,8 @@ export const ApothecaryVfxCanvas: React.FC<ApothecaryVfxCanvasProps> = ({
       // 1. Dynamic warm coal / pounding glow overlay
       if (mode === 'hearth' || mode === 'wok-gold' || mode === 'wok-honey') {
         const pulse = 0.84 + 0.16 * Math.sin(tick * 0.12);
-        const cx = mode === 'hearth' ? w * 0.72 : w * 0.55;
-        const cy = mode === 'hearth' ? h * 0.85 : h * 0.84;
+        const cx = mode === 'hearth' ? w * 0.36 : w * 0.55;
+        const cy = mode === 'hearth' ? h * 0.83 : h * 0.84;
         const radius = (mode === 'hearth' ? w * 0.34 : w * 0.42) * (0.75 + curIntensity * 0.45);
         const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, radius);
         grad.addColorStop(0, `rgba(255, 168, 56, ${0.42 * curIntensity * pulse})`);
