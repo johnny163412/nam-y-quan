@@ -155,20 +155,12 @@ export const StoveAndSealRig: React.FC<StoveAndSealRigProps> = ({
               }}
               aria-hidden="true"
             >
-              <svg width="62" height="54" viewBox="0 0 64 56">
-                <path
-                  d="M32 46 L8 18 Q32 2 56 18 Z"
-                  fill="#D8B372"
-                  stroke="#5B3816"
-                  strokeWidth="2.2"
-                />
-                <path
-                  d="M32 46 L18 14 M32 46 L26 10 M32 46 L38 10 M32 46 L46 14"
-                  stroke="#7D4E20"
-                  strokeWidth="1.2"
-                />
-                <rect x="29" y="42" width="6" height="12" rx="2" fill="#4A2A10" />
-              </svg>
+              <img
+                src="./art/tools/bamboo-fan.webp"
+                alt=""
+                className="live-bamboo-fan-img"
+                draggable={false}
+              />
             </div>
           )}
 

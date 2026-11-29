@@ -85,62 +85,26 @@ export const EightPrinciplesCompass: React.FC<EightPrinciplesCompassProps> = ({
         )}
       </div>
 
-      {/* Interactive Ring of 5 Elements around Rotating Brass Compass */}
+      {/* Interactive Ring of 5 Elements around Hand-Painted Rotating Bronze Bát Quái Compass */}
       <div className="dial-orbit-wrap">
         <div className={`brass-dial-shell ${isBalanced ? 'is-harmonized' : ''}`}>
-          <svg width="144" height="144" viewBox="0 0 132 132" className="brass-dial-svg" aria-hidden="true">
-            <defs>
-              <radialGradient id="brassRingGrad" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="#3B2616" />
-                <stop offset="68%" stopColor="#26170D" />
-                <stop offset="86%" stopColor="#B8893D" />
-                <stop offset="100%" stopColor="#6D491B" />
-              </radialGradient>
-            </defs>
-            <circle cx="66" cy="66" r="62" fill="url(#brassRingGrad)" stroke="#E3BC6C" strokeWidth="1.6" />
-            <circle cx="66" cy="66" r="48" fill="#1D120A" stroke="#9C6B24" strokeWidth="1.2" />
-
-            <g
-              style={{
-                transformOrigin: '66px 66px',
-                transform: `rotate(${outerDialDeg}deg)`,
-                transition: 'transform 420ms cubic-bezier(0.22, 1, 0.36, 1)'
-              }}
-            >
-              {['Mộc', 'Hỏa', 'Thổ', 'Kim', 'Thủy'].map((lbl, idx) => {
-                const rad = ((idx * 72 - 90) * Math.PI) / 180;
-                const tx = 66 + Math.cos(rad) * 54;
-                const ty = 66 + Math.sin(rad) * 54 + 3;
-                return (
-                  <text key={lbl} x={tx} y={ty} textAnchor="middle" fontSize="7.4" fontWeight="700" fill="#FFF0CE">
-                    {lbl}
-                  </text>
-                );
-              })}
-              {Array.from({ length: 8 }).map((_, i) => (
-                <g key={i} transform={`rotate(${i * 45} 66 66)`}>
-                  <line x1="60" y1="22" x2="72" y2="22" stroke="#D59E49" strokeWidth="1.2" />
-                  <line x1="60" y1="25" x2="72" y2="25" stroke="#D59E49" strokeWidth="1" strokeDasharray={i % 2 ? '4 2' : undefined} />
-                </g>
-              ))}
-            </g>
-
-            <circle cx="66" cy="66" r="32" fill="#2A1B11" stroke="#6E4A24" strokeWidth="1" />
-            <line x1="66" y1="34" x2="66" y2="98" stroke="rgba(227,188,108,0.28)" strokeWidth="1" />
-            <line x1="34" y1="66" x2="98" y2="66" stroke="rgba(227,188,108,0.28)" strokeWidth="1" />
-
-            <g style={{ transformOrigin: '66px 66px', transform: `rotate(${initNeedleDeg}deg)`, transition: 'transform 360ms ease' }}>
-              <polygon points="66,35 69,66 63,66" fill="#C93B32" opacity="0.9" />
-            </g>
-            <g style={{ transformOrigin: '66px 66px', transform: `rotate(${previewNeedleDeg}deg)`, transition: 'transform 420ms cubic-bezier(0.22, 1, 0.36, 1)' }}>
-              <polygon points="66,33 68.5,66 63.5,66" fill={isBalanced ? '#74DFC4' : '#E7B96A'} />
-            </g>
-
-            <circle cx="66" cy="66" r="9.5" fill="#FAF0D8" stroke="#D59E49" strokeWidth="1.4" />
-            <path d="M66 56.5 A9.5 9.5 0 0 1 66 75.5 A4.75 4.75 0 0 1 66 66 A4.75 4.75 0 0 0 66 56.5 Z" fill="#24160E" />
-            <circle cx="66" cy="61.2" r="1.4" fill="#FAF0D8" />
-            <circle cx="66" cy="70.8" r="1.4" fill="#24160E" />
-          </svg>
+          <div className="batquai-watercolor-dial-stage" aria-hidden="true">
+            <img
+              src="./art/tools/batquai-compass-dial.webp"
+              alt=""
+              className="batquai-watercolor-dial-img"
+              style={{ transform: `rotate(${outerDialDeg}deg)` }}
+            />
+            <svg viewBox="0 0 132 132" className="batquai-needles-overlay">
+              <g style={{ transformOrigin: '66px 66px', transform: `rotate(${initNeedleDeg}deg)`, transition: 'transform 360ms ease' }}>
+                <polygon points="66,26 69.5,66 62.5,66" fill="#C93B32" stroke="#2D120C" strokeWidth="0.9" opacity="0.92" />
+              </g>
+              <g style={{ transformOrigin: '66px 66px', transform: `rotate(${previewNeedleDeg}deg)`, transition: 'transform 420ms cubic-bezier(0.22, 1, 0.36, 1)' }}>
+                <polygon points="66,22 69,66 63,66" fill={isBalanced ? '#74DFC4' : '#F3CC7A'} stroke="#2D1B0C" strokeWidth="0.9" />
+              </g>
+              <circle cx="66" cy="66" r="5.5" fill="#F8E7BF" stroke="#5A3918" strokeWidth="1.4" />
+            </svg>
+          </div>
           <div className="brass-dial-caption">
             {diagnosis.nature === 'han' ? 'Hàn' : 'Nhiệt'} · {ELEMENT_FULL[diagnosis.primaryElement]}
           </div>

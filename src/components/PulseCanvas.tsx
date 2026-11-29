@@ -105,52 +105,74 @@ export const PulseCanvas: React.FC<PulseCanvasProps> = ({
     };
 
     const render = (now: number) => {
+      const dpr = Math.min(3, window.devicePixelRatio || 1);
+      const cssW = Math.max(280, Math.round(canvas.clientWidth || 480));
+      const cssH = Math.max(116, Math.round(canvas.clientHeight || 124));
+      const targetW = Math.round(cssW * dpr);
+      const targetH = Math.round(cssH * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
       const elapsed = (now - start) / 1000;
-      const w = canvas.width;
-      const h = canvas.height;
-      const midY = h * 0.58;
+      const w = cssW;
+      const h = cssH;
+      const midY = Math.round(h * 0.62) + 0.5;
 
       ctx.clearRect(0, 0, w, h);
 
-      // Aged Dó parchment gradient
+      // Aged Dó parchment scroll gradient with warm inner vignette
       const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
-      bgGrad.addColorStop(0, '#E8D9B8');
-      bgGrad.addColorStop(1, '#D7C197');
+      bgGrad.addColorStop(0, '#F0E3C6');
+      bgGrad.addColorStop(0.55, '#E7D5B0');
+      bgGrad.addColorStop(1, '#D8C094');
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, w, h);
 
-      // Delicate sepia vertical ink guide lines & horizon line
-      ctx.strokeStyle = 'rgba(68, 42, 22, 0.16)';
+      // Inner woodblock double border hairline
+      ctx.strokeStyle = 'rgba(92, 58, 28, 0.32)';
       ctx.lineWidth = 1;
-      for (let x = 0; x < w; x += 32) {
+      ctx.strokeRect(3.5, 3.5, w - 7, h - 7);
+
+      // Crisp 0.5px-aligned sepia vertical silk guide lines & gilded baseline
+      ctx.strokeStyle = 'rgba(72, 46, 24, 0.12)';
+      ctx.lineWidth = 1;
+      for (let x = 28; x < w; x += 28) {
+        const px = Math.round(x) + 0.5;
         ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, h);
+        ctx.moveTo(px, 4);
+        ctx.lineTo(px, h - 4);
         ctx.stroke();
       }
+      ctx.strokeStyle = 'rgba(130, 86, 36, 0.34)';
       ctx.beginPath();
-      ctx.moveTo(0, midY);
-      ctx.lineTo(w, midY);
+      ctx.moveTo(4, midY);
+      ctx.lineTo(w - 4, midY);
       ctx.stroke();
 
       const activeIdx = activeFinger === 'thon' ? 0 : activeFinger === 'quan' ? 1 : 2;
       if (!hideName) {
-        ctx.fillStyle = 'rgba(166, 38, 32, 0.08)';
-        ctx.fillRect((w / 3) * activeIdx, 0, w / 3, h);
+        ctx.fillStyle = depth === 'phu' ? 'rgba(166, 38, 32, 0.08)' : 'rgba(35, 87, 76, 0.09)';
+        ctx.fillRect((w / 3) * activeIdx + 4, 4, w / 3 - 4, h - 8);
       }
 
-      const zoneNames = ['Thốn (Tâm/Phế)', 'Quan (Can/Tỳ)', 'Xích (Thận)'];
-      ctx.font = '600 11px "Be Vietnam Pro", sans-serif';
+      const zoneNames = ['Thốn · Tâm/Phế', 'Quan · Can/Tỳ', 'Xích · Thận'];
+      ctx.font = '700 12.5px "Noto Serif", Georgia, serif';
+      ctx.textBaseline = 'top';
       zoneNames.forEach((label, idx) => {
-        const zx = (w / 3) * idx + 10;
-        ctx.fillStyle = !hideName && idx === activeIdx ? '#8E231D' : '#5A4B3C';
-        ctx.fillText(label, zx, 16);
+        const zx = Math.round((w / 3) * idx) + 10;
+        ctx.fillStyle = !hideName && idx === activeIdx ? (depth === 'phu' ? '#8E231D' : '#1E5247') : '#59422C';
+        ctx.fillText(label, zx, 9);
         if (idx > 0) {
-          ctx.strokeStyle = 'rgba(140, 92, 32, 0.34)';
-          ctx.setLineDash([4, 3]);
+          const divX = Math.round((w / 3) * idx) + 0.5;
+          ctx.strokeStyle = 'rgba(140, 92, 32, 0.42)';
+          ctx.setLineDash([3, 3]);
           ctx.beginPath();
-          ctx.moveTo((w / 3) * idx, 6);
-          ctx.lineTo((w / 3) * idx, h - 6);
+          ctx.moveTo(divX, 7);
+          ctx.lineTo(divX, h - 7);
           ctx.stroke();
           ctx.setLineDash([]);
         }
@@ -166,36 +188,43 @@ export const PulseCanvas: React.FC<PulseCanvasProps> = ({
         }
       }
 
-      // Soft calligraphy ink echo shadow stroke
+      const waveScaleX = Math.max(120, w * 0.34);
+
+      // Soft calligraphy ink echo wash stroke
       ctx.strokeStyle = depth === 'phu' ? 'rgba(166, 38, 32, 0.22)' : 'rgba(35, 87, 76, 0.22)';
-      ctx.lineWidth = 4.2 + activeStrength * 2;
+      ctx.lineWidth = 4.6 + activeStrength * 1.8;
       ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
       ctx.beginPath();
-      for (let x = 0; x < w; x += 2) {
-        const phase = ((elapsed * freq - x / 135) % 1 + 1) % 1;
+      for (let x = 6; x <= w - 6; x += 1.5) {
+        const phase = ((elapsed * freq - x / waveScaleX) % 1 + 1) % 1;
         const y = sampleWave(phase, activeStrength, h);
-        if (x === 0) ctx.moveTo(x, y);
+        if (x === 6) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       }
       ctx.stroke();
 
-      // Primary crisp tapered brush-ink stroke
-      ctx.strokeStyle = depth === 'phu' ? '#9E221B' : '#1E5247';
-      ctx.lineWidth = 1.6 + activeStrength * 1.4;
+      // Primary razor-sharp Retina brush-ink stroke
+      ctx.strokeStyle = depth === 'phu' ? '#9C1F18' : '#1A4E43';
+      ctx.lineWidth = 1.9 + activeStrength * 1.15;
       ctx.beginPath();
-      for (let x = 0; x < w; x++) {
-        const phase = ((elapsed * freq - x / 135) % 1 + 1) % 1;
+      for (let x = 6; x <= w - 6; x += 1) {
+        const phase = ((elapsed * freq - x / waveScaleX) % 1 + 1) % 1;
         const y = sampleWave(phase, activeStrength, h);
-        if (x === 0) ctx.moveTo(x, y);
+        if (x === 6) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       }
       ctx.stroke();
 
-      // Active pulse cinnabar bead surfing along the active zone
+      // Active pulse cinnabar/jade bead surfing along the active zone
       const beadX = !hideName ? w * ((activeIdx + 0.5) / 3) : w * 0.5;
-      const beadPhase = ((elapsed * freq - beadX / 135) % 1 + 1) % 1;
+      const beadPhase = ((elapsed * freq - beadX / waveScaleX) % 1 + 1) % 1;
       const beadY = sampleWave(beadPhase, activeStrength, h);
-      ctx.fillStyle = depth === 'phu' ? '#C73228' : '#266E5E';
+      ctx.fillStyle = depth === 'phu' ? 'rgba(199, 50, 40, 0.28)' : 'rgba(38, 110, 94, 0.28)';
+      ctx.beginPath();
+      ctx.arc(beadX, beadY, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = depth === 'phu' ? '#C73228' : '#236B5B';
       ctx.beginPath();
       ctx.arc(beadX, beadY, 3.8, 0, Math.PI * 2);
       ctx.fill();
@@ -295,13 +324,12 @@ export const PulseCanvas: React.FC<PulseCanvasProps> = ({
 
       <canvas
         ref={canvasRef}
-        width={480}
-        height={108}
+        className="pulse-wave-canvas-hidpi"
         style={{
           width: '100%',
-          height: '108px',
+          height: '124px',
           border: '2px solid #5A3E28',
-          borderRadius: '3px',
+          borderRadius: '4px',
           display: 'block'
         }}
       />
