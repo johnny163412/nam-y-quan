@@ -24,7 +24,6 @@
   --brass-soft: rgba(156, 107, 36, 0.16);
   --border-ink: #382417;
   --font-serif: 'Noto Serif', 'Times New Roman', Georgia, serif;
-  --font-brush: 'Comforter Brush', 'Noto Serif', cursive;
   --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
 }
 
@@ -4668,9 +4667,10 @@ button {
   position: relative;
   display: inline-block;
   margin: 0;
-  font-family: var(--font-brush);
-  font-weight: 400;
-  font-size: clamp(4rem, 15vw, 5.6rem);
+  font-weight: 600;
+  /* one line, so the seal stamps right after "Quán" instead of off the scroll's edge */
+  font-size: clamp(2.6rem, 11vw, 4.2rem);
+  white-space: nowrap;
   line-height: 1;
   color: #1f140c;
   text-shadow: 0 1px 0 rgba(255, 250, 236, 0.6);
@@ -4698,8 +4698,12 @@ button {
 
 .title-gate-sub {
   margin: 4px 0 0;
-  font-family: var(--font-brush);
-  font-size: 2rem;
+  /* Cormorant italic: Comforter Brush stacked the circumflex so "Tâm" read as "Tấm" */
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 1.7rem;
+  letter-spacing: 0.04em;
   line-height: 1.1;
   color: #8e231d;
 }
