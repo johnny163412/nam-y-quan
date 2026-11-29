@@ -140,6 +140,8 @@ class ApothecaryAudio {
       window.AudioContext ||
       (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!Ctor) return null;
+    // Browsers refuse to start audio before the first tap/click (and warn each time we try), so wait for it.
+    if (!this.ctx && navigator.userActivation && !navigator.userActivation.hasBeenActive) return null;
 
     try {
       if (!this.ctx) {

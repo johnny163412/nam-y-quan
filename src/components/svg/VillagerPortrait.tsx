@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { ambientFrame } from '../ambientFrame';
 import { useOnScreen } from '../useOnScreen';
 import { PatientCase } from '../../types/tcm';
 import { AntiqueIcon, AntiqueIconName } from './AntiqueIcons';
@@ -94,7 +95,7 @@ export const VillagerPortrait: React.FC<VillagerPortraitProps> = ({
     };
     const parts: SymptomParticle[] = [];
     let tick = 0;
-    let rafId = 0;
+    let stop = () => {};
 
     const spawn = () => {
       if (mood === 'recovered') {
@@ -192,11 +193,11 @@ export const VillagerPortrait: React.FC<VillagerPortraitProps> = ({
         }
       }
 
-      rafId = requestAnimationFrame(frame);
+      stop = ambientFrame(frame);
     };
 
-    rafId = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(rafId);
+    stop = ambientFrame(frame);
+    return () => stop();
   }, [coldHeat, mood, patientCase.id, onScreen]);
 
   const toolBadge = activeExamTool ? EXAM_TOOL_META[activeExamTool] : null;

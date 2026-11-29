@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { ambientFrame } from '../ambientFrame';
 import { useOnScreen } from '../useOnScreen';
 
 export type WeatherKind = 'drizzle' | 'cold-rain' | 'haze' | 'leaves';
@@ -49,7 +50,7 @@ export const WeatherCanvas: React.FC<{ kind: WeatherKind }> = ({ kind }) => {
     }));
     const slant = kind === 'cold-rain' ? -0.32 : -0.12;
 
-    let raf = 0;
+    let stop = () => {};
     let t = 0;
     const draw = () => {
       t += 0.016;
@@ -114,10 +115,10 @@ export const WeatherCanvas: React.FC<{ kind: WeatherKind }> = ({ kind }) => {
           ctx.restore();
         }
       }
-      if (!still) raf = requestAnimationFrame(draw);
+      if (!still) stop = ambientFrame(draw);
     };
     draw();
-    return () => cancelAnimationFrame(raf);
+    return () => stop();
   }, [kind, onScreen]);
 
   return <canvas ref={ref} width={W} height={H} className={`room-weather is-${kind}`} aria-hidden="true" />;

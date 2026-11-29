@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { ambientFrame } from './ambientFrame';
 import { useOnScreen } from './useOnScreen';
 
 interface AmbientParticlesCanvasProps {
@@ -41,7 +42,7 @@ export const AmbientParticlesCanvas: React.FC<AmbientParticlesCanvasProps> = ({ 
       phase: Math.random() * Math.PI * 2
     }));
 
-    let rafId = 0;
+    let stop = () => {};
     let tick = 0;
 
     const draw = () => {
@@ -86,11 +87,11 @@ export const AmbientParticlesCanvas: React.FC<AmbientParticlesCanvasProps> = ({ 
         }
       });
 
-      rafId = requestAnimationFrame(draw);
+      stop = ambientFrame(draw);
     };
 
-    rafId = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(rafId);
+    stop = ambientFrame(draw);
+    return () => stop();
   }, [mode, onScreen]);
 
   return (

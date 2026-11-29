@@ -160,7 +160,7 @@ export const PulseCanvas: React.FC<PulseCanvasProps> = ({
       }
 
       const zoneNames = ['Thốn · Tâm/Phế', 'Quan · Can/Tỳ', 'Xích · Thận'];
-      ctx.font = '700 12.5px "Noto Serif", Georgia, serif';
+      ctx.font = '600 12px "Be Vietnam Pro", system-ui, sans-serif';
       ctx.textBaseline = 'top';
       zoneNames.forEach((label, idx) => {
         const zx = Math.round((w / 3) * idx) + 10;

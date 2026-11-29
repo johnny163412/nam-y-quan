@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { apothecaryAudio } from '../engine/audio';
 import { FloatingJuiceLayer } from './FloatingJuiceLayer';
 import { buildFollowUpCase, dueFollowUps } from '../engine/followUp';
@@ -87,6 +87,27 @@ export const ClinicDesk: React.FC<ClinicDeskProps> = (props) => {
     slots
   } = ctx;
   const [showVillageMap, setShowVillageMap] = useState(false);
+  // Dược Các, Nội Các and Hậu Viên (and their paintings) mount after the first tap, when the browser is idle,
+  // so the title gate only waits for Tiền Đường instead of all four rooms.
+  const [backRoomsReady, setBackRoomsReady] = useState(false);
+  useEffect(() => {
+    if (backRoomsReady) return;
+    const mount = () => {
+      const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 200));
+      idle(() => setBackRoomsReady(true));
+    };
+    if (navigator.userActivation?.hasBeenActive) {
+      mount();
+      return;
+    }
+    window.addEventListener('pointerdown', mount, { once: true });
+    window.addEventListener('keydown', mount, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', mount);
+      window.removeEventListener('keydown', mount);
+    };
+  }, [backRoomsReady]);
+  const roomsMounted = backRoomsReady || activeRoom !== 0;
   const todayKey = dailyKey();
   const todayResult = dailyResults[todayKey];
   return (
@@ -262,9 +283,15 @@ export const ClinicDesk: React.FC<ClinicDeskProps> = (props) => {
             style={{ transform: `translate3d(-${activeRoom * 25}%, 0, 0)` }}
           >
             <TienDuongRoom ctx={ctx} />
-            <DuocCacRoom ctx={ctx} />
-            <NoiCacRoom ctx={ctx} />
-            <HauVienRoom ctx={ctx} />
+            {roomsMounted ? (
+              <>
+                <DuocCacRoom ctx={ctx} />
+                <NoiCacRoom ctx={ctx} />
+                <HauVienRoom ctx={ctx} />
+              </>
+            ) : (
+              [1, 2, 3].map((i) => <section key={i} className="apothecary-room spatial-room" aria-hidden="true" />)
+            )}
           </div>
         </div>
       </div>

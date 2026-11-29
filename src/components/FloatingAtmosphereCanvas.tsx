@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { ambientFrame } from './ambientFrame';
 
 interface FloatingAtmosphereCanvasProps {
   activeRoom: 0 | 1 | 2 | 3;
@@ -65,7 +66,7 @@ export const FloatingAtmosphereCanvas: React.FC<FloatingAtmosphereCanvasProps> =
       };
     });
 
-    let rafId = 0;
+    let stop = () => {};
     let t = 0;
     const draw = () => {
       t += 0.018;
@@ -109,12 +110,12 @@ export const FloatingAtmosphereCanvas: React.FC<FloatingAtmosphereCanvasProps> =
         }
       }
 
-      rafId = requestAnimationFrame(draw);
+      stop = ambientFrame(draw);
     };
 
-    rafId = requestAnimationFrame(draw);
+    stop = ambientFrame(draw);
     return () => {
-      cancelAnimationFrame(rafId);
+      stop();
       window.removeEventListener('resize', resize);
     };
   }, [activeRoom, hasIncenseBurner]);
