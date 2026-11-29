@@ -308,7 +308,7 @@ export const HerbGardenRoom: React.FC<HerbGardenRoomProps> = ({
 
               <div className="garden-pot-info">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px' }}>
-                  <strong style={{ fontFamily: 'var(--font-serif)', fontSize: '0.96rem' }}>
+                  <strong style={{ fontSize: '0.96rem' }}>
                     {herb.name}
                   </strong>
                   <span className="tag-badge" style={{ fontSize: '0.7rem', padding: '1px 6px' }}>

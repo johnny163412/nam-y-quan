@@ -145,7 +145,7 @@ export const TienDuongRoom: React.FC<{ ctx: ClinicCtx }> = ({ ctx }) => {
             <div className="wood-speech-bubble stage-speech">
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center', marginBottom: '4px' }}>
                 <span className="speaker-seal patient">{selectedCase.patientName}</span>
-                <span style={{ fontSize: '0.78rem', color: '#5A402A', fontWeight: 600 }}>
+                <span className="speaker-role" style={{ fontSize: '0.78rem', color: '#5A402A', fontWeight: 600 }}>
                   {selectedCase.age} tuổi — {selectedCase.patientRole}
                 </span>
                 {selectedCase.isPregnant && (

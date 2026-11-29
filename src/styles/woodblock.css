@@ -7315,3 +7315,29 @@ button {
     min-height: 300px;
   }
 }
+
+/* Small Vietnamese labels: Cormorant / EB Garamond draw the circumflex lopsided below ~15px, so
+   "Tâm sen" read as "Tầm sen". Headings and dialogue stay in the Garamonds; these go to Be Vietnam Pro. */
+.calligraphy-tab,
+.spatial-dialogue-card p.room-stage-sub,
+.speaker-seal,
+.wood-speech-bubble .speaker-role,
+.btn-cinnabar,
+.btn-secondary,
+.tabletop-tool-label,
+.desk-relic-caption,
+.spatial-dock-label,
+.spatial-inspector-head strong,
+.chat-turn-patient,
+.chat-turn-doctor,
+.mini-patient-head,
+.scale-case-caption,
+.dish-role-badge,
+.prop-label,
+.prop-label strong,
+.drawer-herb-title,
+.seal-face,
+.garden-pot-info strong {
+  font-family: var(--font-sans);
+  letter-spacing: 0;
+}
