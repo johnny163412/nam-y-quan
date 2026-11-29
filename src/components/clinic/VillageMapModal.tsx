@@ -21,16 +21,16 @@ interface VillageLandmark {
 }
 
 const VILLAGE_LANDMARKS: VillageLandmark[] = [
-  { caseId: 'c1-phong-han', placeName: 'Bến Đò Bình Giang', region: 'Bờ Sông Nam', xPct: 16, yPct: 74 },
-  { caseId: 'c1-phong-nhiet', placeName: 'Chợ Quê Sáng', region: 'Đầu Làng', xPct: 33, yPct: 62 },
-  { caseId: 'c1-thuong-thuc-han', placeName: 'Quán Mỳ Bến Đò', region: 'Xóm Chài', xPct: 24, yPct: 44 },
-  { caseId: 'c2-ty-vi-hu-han', placeName: 'Xóm Dệt Cửi', region: 'Trung Thôn', xPct: 47, yPct: 50 },
-  { caseId: 'c2-can-khi-uat', placeName: 'Hiệu Lụa Cổ', region: 'Phố Chợ', xPct: 58, yPct: 34 },
-  { caseId: 'c2-tam-ty-luong-hu', placeName: 'Thư Phòng Đồ Cổ', region: 'Đình Làng', xPct: 45, yPct: 26 },
-  { caseId: 'c2-tam-hoa-vuong', placeName: 'Trà Quán Cây Đa', region: 'Giữa Thôn', xPct: 68, yPct: 56 },
-  { caseId: 'c3-vai-gay-phong-han', placeName: 'Xưởng Mộc Bắc', region: 'Cổng Bắc', xPct: 78, yPct: 38 },
-  { caseId: 'c3-thai-phu-khi-nghich', placeName: 'Ngõ Trúc Yên Bình', region: 'Đông Thôn', xPct: 82, yPct: 68 },
-  { caseId: 'c3-than-duong-hu-phong-thap', placeName: 'Triền Núi Nam Dược', region: 'Chân Núi', xPct: 66, yPct: 20 }
+  { caseId: 'c1-phong-han', placeName: 'Bến Đò Bình Giang', region: 'Bờ Sông Nam', xPct: 26, yPct: 75 },
+  { caseId: 'c1-phong-nhiet', placeName: 'Chợ Quê Sáng', region: 'Khu Chợ Đông', xPct: 80, yPct: 68 },
+  { caseId: 'c1-thuong-thuc-han', placeName: 'Quán Mỳ Bến Đò', region: 'Cổng Làng', xPct: 37, yPct: 63 },
+  { caseId: 'c2-ty-vi-hu-han', placeName: 'Xóm Dệt Cửi', region: 'Trung Thôn', xPct: 46, yPct: 53 },
+  { caseId: 'c2-can-khi-uat', placeName: 'Hiệu Lụa Cổ', region: 'Bên Cầu Đá', xPct: 57, yPct: 61 },
+  { caseId: 'c2-tam-ty-luong-hu', placeName: 'Đình Làng Cổ', region: 'Trung Tâm', xPct: 66, yPct: 49 },
+  { caseId: 'c2-tam-hoa-vuong', placeName: 'Trà Quán Cây Đa', region: 'Gốc Đa Cổ Thụ', xPct: 78, yPct: 42 },
+  { caseId: 'c3-vai-gay-phong-han', placeName: 'Xưởng Mộc Bắc', region: 'Xóm Bắc', xPct: 45, yPct: 38 },
+  { caseId: 'c3-thai-phu-khi-nghich', placeName: 'Ngõ Trúc Yên Bình', region: 'Rặng Tre Tây', xPct: 33, yPct: 48 },
+  { caseId: 'c3-than-duong-hu-phong-thap', placeName: 'Triền Núi Nam Dược', region: 'Chân Núi Bắc', xPct: 77, yPct: 22 }
 ];
 
 export const VillageMapModal: React.FC<VillageMapModalProps> = ({
@@ -80,7 +80,7 @@ export const VillageMapModal: React.FC<VillageMapModalProps> = ({
           {/* Interactive Ink-Wash Village Map Canvas */}
           <div className="village-map-stage">
             <img
-              src="./art/scenes/room-hau-vien.webp"
+              src="./art/scenes/village-map-binh-giang.webp"
               alt="Bản đồ thủy mặc Làng Bình Giang"
               className="village-map-bg"
             />
