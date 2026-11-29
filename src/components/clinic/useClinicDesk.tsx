@@ -217,10 +217,15 @@ export function useClinicDesk(props: ClinicDeskProps) {
     waitElapsedRef.current = 0;
     setWaitStage(0);
     if (selectedCase.crisis) return;
+    let last = Date.now();
     const id = window.setInterval(() => {
+      // Count real time between ticks (throttled timers stay accurate); cap a gap so a sleeping laptop adds at most a minute.
+      const now = Date.now();
+      const dt = Math.min(now - last, 60_000);
+      last = now;
       if (document.visibilityState !== 'visible' || outcomeRef.current) return;
       if (document.querySelector('[aria-modal="true"]')) return;
-      waitElapsedRef.current += 1000;
+      waitElapsedRef.current += dt;
       const stage = Math.min(MAX_PROGRESSION_STAGE, Math.floor(waitElapsedRef.current / PROGRESSION_STAGE_MS));
       setWaitStage((cur) => (stage > cur ? stage : cur));
     }, 1000);

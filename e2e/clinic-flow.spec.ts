@@ -194,13 +194,17 @@ test('cân tiểu ly: the scooped herb lands on the pan; sliding the quả cân 
 test('a patient left waiting 4 minutes gets worse and the desk shows a "Bệnh chuyển nặng" pill', async ({ page }) => {
   await page.clock.install();
   await enterClinic(page);
+  // fastForward minute by minute: cheap (no replay of every animation frame), and each jump fires the 1 s wait tick once
+  const waitMinutes = async (n: number) => {
+    for (let i = 0; i < n; i++) await page.clock.fastForward(60_000);
+  };
   await expect(page.locator('.wait-stage-pill')).toHaveCount(0);
   // an open dialog pauses the wait clock
   await page.locator('button', { hasText: 'Ca & Sổ Y Án' }).first().click();
-  await page.clock.runFor(5 * 60 * 1000);
+  await waitMinutes(5);
   await page.getByRole('button', { name: 'Đóng lại' }).click();
   await expect(page.locator('.wait-stage-pill')).toHaveCount(0);
-  await page.clock.runFor(4.5 * 60 * 1000); // margin: ticks right after a dialog closes may still see it in the DOM
+  await waitMinutes(5);
   await expect(page.locator('.wait-stage-pill')).toHaveText('Bệnh chuyển nặng · bậc 1');
 });
 
