@@ -200,7 +200,7 @@ test('a patient left waiting 4 minutes gets worse and the desk shows a "Bệnh c
   await page.clock.runFor(5 * 60 * 1000);
   await page.getByRole('button', { name: 'Đóng lại' }).click();
   await expect(page.locator('.wait-stage-pill')).toHaveCount(0);
-  await page.clock.runFor(4 * 60 * 1000 + 2000);
+  await page.clock.runFor(4.5 * 60 * 1000); // margin: ticks right after a dialog closes may still see it in the DOM
   await expect(page.locator('.wait-stage-pill')).toHaveText('Bệnh chuyển nặng · bậc 1');
 });
 
