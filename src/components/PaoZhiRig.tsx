@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useEscapeKey } from './useEscapeKey';
 import { createPortal } from 'react-dom';
 import { HERB_MAP } from '../data/herbs';
 import { apothecaryAudio } from '../engine/audio';
@@ -62,6 +63,7 @@ export const PaoZhiRig: React.FC<PaoZhiRigProps> = ({
     onSelectPaoZhi(selectedSlot, method);
     setCraftSession(null);
   };
+  useEscapeKey(() => craftSession && finishCraft(craftSession.method), Boolean(craftSession));
 
   const openCraftMiniGame = (next: PaoZhiMethod) => {
     if (!activeHerb) return;

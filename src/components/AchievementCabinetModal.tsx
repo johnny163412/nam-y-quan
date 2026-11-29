@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useEscapeKey } from './useEscapeKey';
 import {
   ACHIEVEMENTS,
   buildAchievementShareSummary
@@ -16,6 +17,7 @@ export const AchievementCabinetModal: React.FC<AchievementCabinetModalProps> = (
   unlockedIds,
   onClose
 }) => {
+  useEscapeKey(onClose);
   const [copied, setCopied] = useState(false);
 
   const handleCopyShare = async () => {

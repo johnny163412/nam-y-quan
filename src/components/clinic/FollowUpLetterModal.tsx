@@ -1,4 +1,5 @@
 import React from 'react';
+import { useEscapeKey } from '../useEscapeKey';
 import { followUpLetterText } from '../../engine/followUp';
 import type { PendingFollowUp } from '../../types/tcm';
 import { GlossaryText } from '../GlossaryText';
@@ -9,7 +10,9 @@ interface FollowUpLetterModalProps {
   onInvite: () => void;
 }
 
-export const FollowUpLetterModal: React.FC<FollowUpLetterModalProps> = ({ fu, onClose, onInvite }) => (
+export const FollowUpLetterModal: React.FC<FollowUpLetterModalProps> = ({ fu, onClose, onInvite }) => {
+  useEscapeKey(onClose);
+  return (
     <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label={`Thư của ${fu.patientName}`}>
       <div className="woodblock-sheet follow-up-letter-sheet">
         <div className="section-heading">
@@ -33,3 +36,4 @@ export const FollowUpLetterModal: React.FC<FollowUpLetterModalProps> = ({ fu, on
       </div>
     </div>
 );
+};

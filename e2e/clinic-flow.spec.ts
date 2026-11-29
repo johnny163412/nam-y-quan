@@ -203,3 +203,21 @@ test('a patient left waiting 4 minutes gets worse and the desk shows a "Bệnh c
   await page.clock.runFor(4 * 60 * 1000 + 2000);
   await expect(page.locator('.wait-stage-pill')).toHaveText('Bệnh chuyển nặng · bậc 1');
 });
+
+test('Bản Đồ Làng: 10 landmarks; picking Chợ Quê Sáng brings Ca 02 to the desk; Esc closes dialogs', async ({ page }) => {
+  await enterClinic(page);
+  await page.locator('button', { hasText: 'Bản Đồ Làng' }).first().click();
+  const map = page.getByRole('dialog', { name: 'Bản Đồ Thủy Mặc Làng Bình Giang' });
+  await expect(map.locator('.village-house-pin')).toHaveCount(10);
+  await page.keyboard.press('Escape');
+  await expect(map).toHaveCount(0);
+
+  await page.locator('button', { hasText: 'Bản Đồ Làng' }).first().click();
+  await map.locator('.village-house-pin', { hasText: 'Chợ Quê Sáng' }).click();
+  await map.getByRole('button', { name: /Đón ca này vào Tiền Đường/ }).click();
+  await expect(page.locator('.room-stage-title')).toContainText('Ca 02: Cô giáo dạy học khàn tiếng sốt nóng');
+
+  await page.getByRole('button', { name: 'Cài đặt âm thanh và hồ sơ hành y' }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});

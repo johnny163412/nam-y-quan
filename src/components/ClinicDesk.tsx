@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import { apothecaryAudio } from '../engine/audio';
 import { FloatingJuiceLayer } from './FloatingJuiceLayer';
 import { buildFollowUpCase, dueFollowUps } from '../engine/followUp';
@@ -13,7 +13,6 @@ import { PaperFoldOverlay } from './PaperFoldOverlay';
 import { AntiqueIcon } from './svg/AntiqueIcons';
 import { CaseDirectoryModal } from './clinic/CaseDirectoryModal';
 import { FollowUpLetterModal } from './clinic/FollowUpLetterModal';
-import { VillageMapModal } from './clinic/VillageMapModal';
 import { TabletopDesk } from './clinic/TabletopDesk';
 import { ROOM_NODES } from './clinic/clinicConstants';
 import { ClinicDeskProps, useClinicDesk } from './clinic/useClinicDesk';
@@ -21,6 +20,8 @@ import { TienDuongRoom } from './clinic/TienDuongRoom';
 import { DuocCacRoom } from './clinic/DuocCacRoom';
 import { NoiCacRoom } from './clinic/NoiCacRoom';
 import { HauVienRoom } from './clinic/HauVienRoom';
+
+const VillageMapModal = lazy(() => import('./clinic/VillageMapModal').then((m) => ({ default: m.VillageMapModal })));
 
 export const ClinicDesk: React.FC<ClinicDeskProps> = (props) => {
   const ctx = useClinicDesk(props);
@@ -307,6 +308,7 @@ export const ClinicDesk: React.FC<ClinicDeskProps> = (props) => {
 
       {/* Directory Drawer Modal (Mục Lục Ca, Y Đức & Sổ Y Án) */}
       {showVillageMap && (
+        <Suspense fallback={null}>
         <VillageMapModal
           completedCases={completedCases}
           caseLedger={caseLedger}
@@ -318,6 +320,7 @@ export const ClinicDesk: React.FC<ClinicDeskProps> = (props) => {
           }}
           onClose={() => setShowVillageMap(false)}
         />
+        </Suspense>
       )}
 
       {showDirectoryModal && (

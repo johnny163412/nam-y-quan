@@ -1,4 +1,5 @@
 import React from 'react';
+import { useEscapeKey } from './useEscapeKey';
 import { ACUPOINT_MAP } from '../data/acupoints';
 import { HERB_MAP } from '../data/herbs';
 import { CaseLedgerEntry, PaoZhiMethod, RoleSlot } from '../types/tcm';
@@ -16,6 +17,7 @@ const PAO_ZHI_LABELS: Record<PaoZhiMethod, string> = {
 };
 
 export const CaseLedgerModal: React.FC<CaseLedgerModalProps> = ({ entries, onClose }) => {
+  useEscapeKey(onClose);
   return (
     <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="Sổ Lưu Y Án Tuệ Tâm Đường">
       <div className="woodblock-sheet modal-scroll sac-phong-frame">

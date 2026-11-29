@@ -1,4 +1,5 @@
 import React from 'react';
+import { useEscapeKey } from '../useEscapeKey';
 import { SONG_AN_PAIRS, STORY_CASES } from '../../data/cases';
 import type { PatientCase } from '../../types/tcm';
 import { AntiqueIcon } from '../svg/AntiqueIcons';
@@ -39,7 +40,9 @@ export const CaseDirectoryModal: React.FC<CaseDirectoryModalProps> = ({
   onClose,
   onOpenLedger,
   onSpawnProcedural
-}) => (
+}) => {
+  useEscapeKey(onClose);
+  return (
   <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="Mục lục ca bệnh và Sổ Y Án">
     <div className="woodblock-sheet modal-scroll sac-phong-frame">
       <div className="section-heading">
@@ -155,3 +158,4 @@ export const CaseDirectoryModal: React.FC<CaseDirectoryModalProps> = ({
     </div>
   </div>
 );
+};

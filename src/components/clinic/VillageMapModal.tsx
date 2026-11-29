@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useEscapeKey } from '../useEscapeKey';
 import { STORY_CASES } from '../../data/cases';
 import { CaseLedgerEntry, PatientCase, PendingFollowUp } from '../../types/tcm';
 import { VillagerPortrait } from '../svg/VillagerPortrait';
@@ -41,6 +42,7 @@ export const VillageMapModal: React.FC<VillageMapModalProps> = ({
   onSelectCase,
   onClose
 }) => {
+  useEscapeKey(onClose);
   const [focusedId, setFocusedId] = useState<string>(
     VILLAGE_LANDMARKS.some((l) => l.caseId === currentCaseId) ? currentCaseId : VILLAGE_LANDMARKS[0].caseId
   );
@@ -109,6 +111,8 @@ export const VillageMapModal: React.FC<VillageMapModalProps> = ({
                   style={{ left: `${lm.xPct}%`, top: `${lm.yPct}%` }}
                   onClick={() => setFocusedId(lm.caseId)}
                   title={`${lm.placeName} — ${pCase.patientName}`}
+                  aria-label={lm.placeName}
+                  aria-pressed={isFocused}
                 >
                   <span className="house-lantern-dot" aria-hidden="true" />
                   <span className="house-pin-label">{lm.placeName}</span>

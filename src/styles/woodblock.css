@@ -7246,6 +7246,16 @@ button {
   transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
 
+/* Phones: ten labels collide on a narrow map, so only the chosen house keeps its name; the rest are lantern dots. */
+@media (max-width: 680px) {
+  .village-house-pin:not(.is-focused) {
+    padding: 8px;
+  }
+  .village-house-pin:not(.is-focused) .house-pin-label {
+    display: none;
+  }
+}
+
 .village-house-pin:hover,
 .village-house-pin.is-focused {
   transform: translate(-50%, -50%) scale(1.08);

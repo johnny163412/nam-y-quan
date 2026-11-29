@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useEscapeKey } from './useEscapeKey';
 import { createPortal } from 'react-dom';
 import { getSeasonalSolarTerm } from '../data/cases';
 import { getTyNgoWatch } from '../engine/tcmEngine';
@@ -36,6 +37,7 @@ export const HeaderPlaque: React.FC<HeaderPlaqueProps> = ({
   onResetProgress
 }) => {
   const [showSettingsModal, setShowSettingsModal] = useState(false);
+  useEscapeKey(() => setShowSettingsModal(false), showSettingsModal);
   const [importText, setImportText] = useState('');
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 

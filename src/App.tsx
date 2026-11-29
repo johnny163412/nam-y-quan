@@ -1,4 +1,5 @@
 import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { useEscapeKey } from './components/useEscapeKey';
 import { CURES_PER_CRISIS } from './engine/crisis';
 import { AchievementCabinetModal } from './components/AchievementCabinetModal';
 import { AchievementToast } from './components/AchievementToast';
@@ -26,6 +27,7 @@ const TuDoanTheChat = lazy(() => import('./components/TuDoanTheChat').then((m) =
 export const App: React.FC = () => {
   const [progress, setProgress] = useState<UserProgress>(() => loadProgress());
   const [activeTab, setActiveTab] = useState<MainTab>('clinic');
+  useEscapeKey(() => setActiveTab('clinic'), activeTab !== 'clinic');
   const [codexHerbId, setCodexHerbId] = useState<string | null>(null);
   const [enteredClinic, setEnteredClinic] = useState<boolean>(false);
   const [showAchievementsModal, setShowAchievementsModal] = useState<boolean>(false);

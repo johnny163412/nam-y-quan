@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useEscapeKey } from './useEscapeKey';
 import { apothecaryAudio } from '../engine/audio';
 import { downloadOutcomeCertificatePng } from '../engine/cardExporter';
 import { dailyShareText } from '../engine/dailyCase';
@@ -29,6 +30,7 @@ export const OutcomeScrollModal: React.FC<OutcomeScrollModalProps> = ({
   dailyKey,
   review
 }) => {
+  useEscapeKey(onClose);
   const [downloadedPng, setDownloadedPng] = useState(false);
   const [copied, setCopied] = useState<'idle' | 'ok' | 'fail'>('idle');
   // Sắc phong moment: the scroll unrolls, the score counts up, then the grade seal slams down.

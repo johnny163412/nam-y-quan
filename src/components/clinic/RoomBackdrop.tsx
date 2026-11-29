@@ -20,7 +20,7 @@ interface SmokeSource {
   size: 's' | 'l';
 }
 
-const ROOMS: Record<RoomKey, { deep?: boolean; lights: SceneLight[]; smoke?: SmokeSource[]; bamboo?: boolean }> = {
+const ROOMS: Record<RoomKey, { deep?: boolean; fullBase?: boolean; lights: SceneLight[]; smoke?: SmokeSource[]; bamboo?: boolean }> = {
   'tien-duong': {
     deep: true,
     lights: [
@@ -53,7 +53,9 @@ const ROOMS: Record<RoomKey, { deep?: boolean; lights: SceneLight[]; smoke?: Smo
     ],
     smoke: [{ x: 82, y: 52, size: 'l' }] // decoction kettle lid
   },
+  // base is the whole painting (the near layer covers the parallax gap), so it reuses scenes/room-hau-vien.webp
   'hau-vien': {
+    fullBase: true,
     lights: [
       { kind: 'lantern', x: 21.5, y: 21.5, r: 14, layer: 'base' },
       { kind: 'sun', x: 52, y: 0, r: 70, layer: 'base' }
@@ -103,7 +105,8 @@ interface RoomBackdropProps {
  */
 export const RoomBackdrop: React.FC<RoomBackdropProps> = ({ room, night, healthTinted, weather }) => {
   const cfg = ROOMS[room];
-  const src = (layer: string) => `./art/scenes/depth/room-${room}-${layer}.webp`;
+  const src = (layer: string) =>
+    layer === 'base' && ROOMS[room].fullBase ? `./art/scenes/room-${room}.webp` : `./art/scenes/depth/room-${room}-${layer}.webp`;
   const lights = (layer: SceneLight['layer']) =>
     cfg.lights.map((l, i) =>
       l.layer === layer ? <span key={i} className={`room-light is-${l.kind}`} style={lightStyle(l, i)} /> : null
