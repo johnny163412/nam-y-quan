@@ -99,15 +99,16 @@ export const VillagerPortrait: React.FC<VillagerPortraitProps> = ({
 
     const spawn = () => {
       if (mood === 'recovered') {
+        const isWarmWisp = Math.random() < 0.34;
         parts.push({
-          x: w * (0.2 + Math.random() * 0.6),
-          y: h * (0.65 + Math.random() * 0.25),
-          vx: (Math.random() - 0.5) * 0.3,
-          vy: -(0.5 + Math.random() * 0.65),
-          r: 1.6 + Math.random() * 2.2,
+          x: w * (0.16 + Math.random() * 0.68),
+          y: h * (0.58 + Math.random() * 0.32),
+          vx: (Math.random() - 0.5) * 0.36,
+          vy: -(0.42 + Math.random() * 0.62),
+          r: isWarmWisp ? 5 + Math.random() * 6 : 1.5 + Math.random() * 2.1,
           life: 0,
-          maxLife: 60 + Math.random() * 35,
-          kind: 'gold'
+          maxLife: isWarmWisp ? 78 + Math.random() * 34 : 62 + Math.random() * 36,
+          kind: isWarmWisp ? 'qi' : 'gold'
         });
       } else if (coldHeat <= -35) {
         parts.push({
@@ -181,7 +182,19 @@ export const VillagerPortrait: React.FC<VillagerPortraitProps> = ({
           ctx.ellipse(p.x, p.y, p.r * 0.75, p.r * 1.35, 0, 0, Math.PI * 2);
           ctx.fill();
         } else if (p.kind === 'gold') {
-          ctx.fillStyle = `rgba(255, 218, 118, ${alpha * 0.88})`;
+          const g = ctx.createRadialGradient(p.x, p.y, 0.2, p.x, p.y, p.r * 2.1);
+          g.addColorStop(0, `rgba(255, 240, 178, ${alpha * 0.95})`);
+          g.addColorStop(0.5, `rgba(245, 198, 92, ${alpha * 0.58})`);
+          g.addColorStop(1, 'rgba(245, 198, 92, 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r * 2.1, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (mood === 'recovered') {
+          const g = ctx.createRadialGradient(p.x, p.y, 0.5, p.x, p.y, p.r);
+          g.addColorStop(0, `rgba(196, 238, 214, ${alpha * 0.28})`);
+          g.addColorStop(1, 'rgba(196, 238, 214, 0)');
+          ctx.fillStyle = g;
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
           ctx.fill();
@@ -206,7 +219,7 @@ export const VillagerPortrait: React.FC<VillagerPortraitProps> = ({
     <div
       className={`patient-avatar-silk ${size === 'stage' ? 'is-stage-portrait' : ''} ${cutout ? 'is-cutout' : ''} ${conditionClass} ${
         coughing ? 'is-coughing' : ''
-      } ${mood === 'recovered' ? 'is-bowing-recovered' : ''}`}
+      } ${mood === 'recovered' ? 'is-bowing-recovered' : 'is-sick-weary'}`}
       style={cutout ? ({ '--cutout': `url(${portraitSrc})` } as React.CSSProperties) : undefined}
       aria-hidden="true"
     >
@@ -226,6 +239,12 @@ export const VillagerPortrait: React.FC<VillagerPortraitProps> = ({
         <div className="portrait-tool-callout">
           <AntiqueIcon name={toolBadge.icon} size={13} />
           <span>{toolBadge.label}</span>
+        </div>
+      )}
+      {size === 'stage' && !toolBadge && patientCase.followUpOf && (
+        <div className="portrait-tool-callout is-followup-badge">
+          <AntiqueIcon name="scroll" size={12} />
+          <span>Tái khám · Hồi âm</span>
         </div>
       )}
     </div>

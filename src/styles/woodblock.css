@@ -1919,66 +1919,106 @@ button {
 
 .fold-sheet {
   position: relative;
-  width: 190px;
-  height: 190px;
-  background: radial-gradient(circle, #c83328 0%, #9b1d17 100%);
-  border: 2px solid #e6b868;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+  width: 268px;
+  height: 184px;
+  background:
+    radial-gradient(circle at 22% 28%, rgba(242, 198, 118, 0.16) 0%, transparent 40%),
+    radial-gradient(circle at 76% 68%, rgba(242, 198, 118, 0.12) 0%, transparent 42%),
+    radial-gradient(circle at 50% 48%, #c6392c 0%, #9b221a 68%, #771510 100%);
+  border: 2px solid #d7a85c;
+  outline: 1px solid rgba(230, 184, 104, 0.35);
+  outline-offset: -5px;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.72), inset 0 0 24px rgba(54, 8, 4, 0.45);
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  border-radius: 4px;
+  border-radius: 5px;
+}
+
+/* Tactile crimson xuan-paper (giấy hồng điều) fiber & gold-fleck texture */
+.fold-sheet-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background-image:
+    radial-gradient(rgba(255, 224, 148, 0.34) 0.9px, transparent 0.9px),
+    radial-gradient(rgba(82, 14, 10, 0.24) 0.8px, transparent 0.8px),
+    repeating-linear-gradient(
+      24deg,
+      rgba(255, 232, 196, 0.04) 0px,
+      rgba(255, 232, 196, 0.04) 1px,
+      transparent 1px,
+      transparent 5px
+    );
+  background-size: 29px 29px, 19px 19px, 100% 100%;
+  background-position: 0 0, 9px 11px, 0 0;
+  opacity: 0.9;
 }
 
 .fold-herbs-cluster {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 5px;
   justify-content: center;
-  max-width: 110px;
+  max-width: 152px;
+  padding: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(246, 231, 198, 0.22) 0%, transparent 72%);
 }
 
 .fold-flap {
   position: absolute;
-  background: linear-gradient(135deg, #be2a21 0%, #851611 100%);
-  border: 1px solid rgba(240, 198, 120, 0.5);
+  z-index: 3;
+  background:
+    radial-gradient(rgba(255, 224, 148, 0.22) 0.8px, transparent 0.8px),
+    linear-gradient(145deg, #c7372a 0%, #981e17 58%, #771410 100%);
+  background-size: 22px 22px, 100% 100%;
+  box-shadow: inset 0 0 18px rgba(42, 6, 3, 0.42);
+  filter: drop-shadow(0 2px 6px rgba(24, 5, 2, 0.55));
 }
 
 .flap-top {
   top: 0;
   left: 0;
   right: 0;
-  height: 55%;
+  height: 58%;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
   transform-origin: top center;
-  animation: foldTop 650ms ease forwards;
+  animation: foldTop 580ms cubic-bezier(0.25, 0.9, 0.35, 1) forwards;
 }
 
 .flap-bottom {
   bottom: 0;
   left: 0;
   right: 0;
-  height: 55%;
+  height: 58%;
+  clip-path: polygon(0 100%, 100% 100%, 50% 0);
   transform-origin: bottom center;
-  animation: foldBottom 650ms 120ms ease forwards;
+  animation: foldBottom 580ms 110ms cubic-bezier(0.25, 0.9, 0.35, 1) forwards;
 }
 
 .flap-left {
   top: 0;
   bottom: 0;
   left: 0;
-  width: 55%;
+  width: 58%;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
   transform-origin: center left;
-  animation: foldLeft 650ms 220ms ease forwards;
+  animation: foldLeft 580ms 200ms cubic-bezier(0.25, 0.9, 0.35, 1) forwards;
 }
 
 .flap-right {
   top: 0;
   bottom: 0;
   right: 0;
-  width: 55%;
+  width: 58%;
+  clip-path: polygon(100% 0, 0 50%, 100% 100%);
   transform-origin: center right;
-  animation: foldRight 650ms 300ms ease forwards;
+  animation: foldRight 580ms 280ms cubic-bezier(0.25, 0.9, 0.35, 1) forwards;
 }
 
 @keyframes foldTop {
@@ -2034,18 +2074,87 @@ button {
   }
 }
 
+.fold-cinnabar-stamp {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 6;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-serif);
+  font-size: 0.62rem;
+  line-height: 1.05;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-align: center;
+  color: #f6e7cc;
+  background: rgba(162, 29, 24, 0.92);
+  border: 1.5px solid #f0cfa0;
+  border-radius: 3px;
+  box-shadow: 0 3px 10px rgba(24, 6, 3, 0.55);
+  transform: rotate(-7deg);
+  opacity: 0;
+  animation: foldStampDrop 280ms 680ms cubic-bezier(0.22, 1.4, 0.36, 1) forwards;
+}
+
+@keyframes foldStampDrop {
+  from {
+    opacity: 0;
+    transform: scale(1.65) rotate(-14deg);
+  }
+  to {
+    opacity: 0.96;
+    transform: scale(1) rotate(-7deg);
+  }
+}
+
 .fold-seal-label {
-  position: relative;
-  z-index: 4;
-  background: #f5e6c8;
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  z-index: 6;
+  white-space: nowrap;
+  background: rgba(246, 232, 202, 0.95);
   color: #6b1510;
   border: 1px solid #8a5624;
-  padding: 4px 10px;
+  padding: 3px 11px;
   font-family: var(--font-serif);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 700;
   border-radius: 2px;
-  animation: twineAppear 250ms 580ms ease both;
+  box-shadow: 0 3px 10px rgba(18, 10, 4, 0.45);
+  animation: foldLabelFade 260ms 600ms ease both;
+}
+
+@keyframes foldLabelFade {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 6px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fold-flap,
+  .fold-painted-reveal,
+  .fold-cinnabar-stamp,
+  .fold-seal-label {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  .fold-seal-label {
+    transform: translateX(-50%);
+  }
+  .fold-cinnabar-stamp {
+    transform: rotate(-7deg);
+  }
 }
 
 .fold-caption {
@@ -3983,13 +4092,42 @@ button {
   z-index: 2;
 }
 
+.patient-avatar-silk.is-sick-weary:not(.is-cutout) .patient-portrait-img {
+  filter: saturate(0.84) brightness(0.95) contrast(1.02) sepia(0.08);
+  transition: filter 0.6s ease;
+}
+
+.patient-avatar-silk.is-sick-weary:not(.is-cutout) .silk-frame-vignette {
+  box-shadow: inset 0 0 26px rgba(20, 26, 36, 0.34);
+}
+
 .patient-avatar-silk.aura-recovered {
-  border-color: #3a8b76;
-  box-shadow: 0 0 18px rgba(88, 211, 175, 0.35), 0 8px 20px rgba(0, 0, 0, 0.45);
+  border-color: #46967c;
+  box-shadow:
+    0 0 22px rgba(236, 198, 118, 0.38),
+    0 0 14px rgba(88, 211, 175, 0.32),
+    0 8px 20px rgba(0, 0, 0, 0.45);
 }
 
 .patient-avatar-silk.aura-recovered .patient-portrait-img {
-  filter: saturate(1.14) brightness(1.06);
+  filter: saturate(1.18) brightness(1.08) contrast(1.03);
+  transition: filter 0.6s ease;
+}
+
+.patient-avatar-silk.aura-recovered:not(.is-cutout)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(ellipse 85% 75% at 72% 18%, rgba(255, 232, 168, 0.32), transparent 68%);
+  mix-blend-mode: soft-light;
+}
+
+.portrait-tool-callout.is-followup-badge {
+  background: rgba(27, 54, 46, 0.9);
+  border-color: rgba(152, 219, 188, 0.68);
+  color: #e6f7ee;
 }
 
 .portrait-tool-callout {

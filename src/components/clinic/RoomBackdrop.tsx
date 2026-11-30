@@ -44,14 +44,12 @@ const ROOMS: Record<RoomKey, { deep?: boolean; fullBase?: boolean; lights: Scene
     ]
   },
   'noi-cac': {
+    fullBase: true,
     lights: [
-      { kind: 'lantern', x: 34, y: 4.4, r: 18, layer: 'base' },
-      { kind: 'lantern', x: 55.6, y: 20.6, r: 18, layer: 'base' },
-      { kind: 'lantern', x: 97.9, y: 14.6, r: 16, layer: 'base' },
-      { kind: 'ember', x: 84.8, y: 70.8, r: 34, layer: 'near' },
-      { kind: 'ember', x: 84.8, y: 86.4, r: 12, layer: 'near' }
+      { kind: 'lantern', x: 50.2, y: 33.8, r: 28, layer: 'base' },
+      { kind: 'ember', x: 80.5, y: 87.2, r: 26, layer: 'near' }
     ],
-    smoke: [{ x: 82, y: 52, size: 'l' }] // decoction kettle lid
+    smoke: [{ x: 76.0, y: 74.5, size: 'l' }] // decoction kettle spout
   },
   // base is the whole painting (the near layer covers the parallax gap), so it reuses scenes/room-hau-vien.webp
   'hau-vien': {
