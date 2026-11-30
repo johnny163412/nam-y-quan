@@ -606,18 +606,42 @@ class ApothecaryAudio {
     const ctx = this.getContext();
     if (!ctx) return;
     try {
+      if (ctx.state === 'suspended') {
+        void ctx.resume();
+      }
       const now = ctx.currentTime;
-      const len = Math.floor(ctx.sampleRate * 0.85);
+      const dur = 1.5;
+      const len = Math.floor(ctx.sampleRate * dur);
       const buf = ctx.createBuffer(1, len, ctx.sampleRate);
       const data = buf.getChannelData(0);
 
       for (let i = 0; i < len; i++) {
         const t = i / ctx.sampleRate;
-        let env = Math.sin(Math.min(1, t / 0.85) * Math.PI);
+        let env = 0;
         if (kind === 'weak-breath') {
-          env *= t < 0.45 ? 0.55 : 0.2;
-        } else if (kind === 'cold-sniffle' && t > 0.45 && t < 0.62) {
-          env *= 1.4;
+          // Two shallow, airy gasps that trail off softly
+          const p1 = t < 0.65 ? Math.sin((t / 0.65) * Math.PI) * 0.72 : 0;
+          const p2 = t >= 0.78 && t < 1.38 ? Math.sin(((t - 0.78) / 0.6) * Math.PI) * 0.48 : 0;
+          env = p1 + p2;
+        } else if (kind === 'cold-sniffle') {
+          // Quick nasal sniffle followed by two dry hacking cough bursts
+          const sniff = t < 0.34 ? Math.sin((t / 0.34) * Math.PI) * 0.9 : 0;
+          const cough1 = t >= 0.48 && t < 0.76 ? Math.sin(((t - 0.48) / 0.28) * Math.PI) * 1.35 : 0;
+          const cough2 = t >= 0.9 && t < 1.24 ? Math.sin(((t - 0.9) / 0.34) * Math.PI) * 1.15 : 0;
+          env = sniff + cough1 + cough2;
+        } else if (kind === 'wheeze-heat') {
+          // Labored inhale + long raspy wheezing exhale
+          const inh = t < 0.45 ? Math.sin((t / 0.45) * Math.PI) * 0.65 : 0;
+          const exh = t >= 0.5 && t < 1.45 ? Math.sin(((t - 0.5) / 0.95) * Math.PI) * 1.15 : 0;
+          env = inh + exh;
+        } else if (kind === 'sigh-stagnation') {
+          // Deep inhale followed by a long descending sigh
+          const inh = t < 0.42 ? Math.sin((t / 0.42) * Math.PI) * 0.55 : 0;
+          const sigh = t >= 0.48 && t < 1.46 ? Math.sin(((t - 0.48) / 0.98) * Math.PI) * 1.1 : 0;
+          env = inh + sigh;
+        } else {
+          // Soft steady breath backdrop for abdominal gurgling
+          env = Math.sin(Math.min(1, t / dur) * Math.PI) * 0.55;
         }
         data[i] = (Math.random() * 2 - 1) * env;
       }
@@ -628,31 +652,101 @@ class ApothecaryAudio {
       const filter = ctx.createBiquadFilter();
       filter.type = 'bandpass';
       if (kind === 'wheeze-heat') {
-        filter.frequency.setValueAtTime(920, now);
-        filter.Q.setValueAtTime(4.2, now);
+        filter.frequency.setValueAtTime(760, now);
+        filter.frequency.linearRampToValueAtTime(1180, now + 0.95);
+        filter.frequency.linearRampToValueAtTime(840, now + 1.45);
+        filter.Q.setValueAtTime(3.6, now);
       } else if (kind === 'sigh-stagnation') {
-        filter.frequency.setValueAtTime(520, now);
-        filter.frequency.linearRampToValueAtTime(260, now + 0.8);
-        filter.Q.setValueAtTime(1.5, now);
+        filter.frequency.setValueAtTime(620, now);
+        filter.frequency.linearRampToValueAtTime(240, now + 1.4);
+        filter.Q.setValueAtTime(1.4, now);
       } else if (kind === 'normal-gurgle') {
-        filter.frequency.setValueAtTime(260, now);
-        filter.Q.setValueAtTime(3.2, now);
+        filter.frequency.setValueAtTime(280, now);
+        filter.Q.setValueAtTime(2.4, now);
       } else if (kind === 'weak-breath') {
-        filter.frequency.setValueAtTime(360, now);
-        filter.Q.setValueAtTime(1.0, now);
+        filter.frequency.setValueAtTime(420, now);
+        filter.Q.setValueAtTime(1.1, now);
       } else {
-        filter.frequency.setValueAtTime(680, now);
-        filter.Q.setValueAtTime(1.8, now);
+        filter.frequency.setValueAtTime(740, now);
+        filter.Q.setValueAtTime(1.6, now);
       }
 
       const gain = ctx.createGain();
-      gain.gain.setValueAtTime(this.sfxLevel(0.08), now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
+      const masterLevel = this.sfxLevel(kind === 'weak-breath' ? 0.34 : 0.42);
+      gain.gain.setValueAtTime(masterLevel, now);
+      gain.gain.setValueAtTime(masterLevel, now + dur - 0.14);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
 
       noise.connect(filter);
       filter.connect(gain);
       gain.connect(ctx.destination);
       noise.start(now);
+
+      // Characteristic tonal resonance layer so every clinical pattern is immediately recognizable
+      if (kind === 'wheeze-heat') {
+        const osc = ctx.createOscillator();
+        const og = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(640, now + 0.52);
+        osc.frequency.linearRampToValueAtTime(820, now + 1.05);
+        osc.frequency.linearRampToValueAtTime(590, now + 1.42);
+        og.gain.setValueAtTime(0.0001, now);
+        og.gain.setValueAtTime(0.0001, now + 0.5);
+        og.gain.linearRampToValueAtTime(this.sfxLevel(0.11), now + 0.72);
+        og.gain.exponentialRampToValueAtTime(0.0008, now + 1.44);
+        osc.connect(og);
+        og.connect(ctx.destination);
+        osc.start(now + 0.5);
+        osc.stop(now + 1.46);
+      } else if (kind === 'sigh-stagnation') {
+        const osc = ctx.createOscillator();
+        const og = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(240, now + 0.5);
+        osc.frequency.exponentialRampToValueAtTime(145, now + 1.42);
+        og.gain.setValueAtTime(0.0001, now + 0.48);
+        og.gain.linearRampToValueAtTime(this.sfxLevel(0.1), now + 0.68);
+        og.gain.exponentialRampToValueAtTime(0.0008, now + 1.44);
+        osc.connect(og);
+        og.connect(ctx.destination);
+        osc.start(now + 0.48);
+        osc.stop(now + 1.46);
+      } else if (kind === 'normal-gurgle') {
+        const blips = [
+          { t: 0.18, f1: 180, f2: 310, d: 0.18 },
+          { t: 0.52, f1: 240, f2: 155, d: 0.22 },
+          { t: 0.92, f1: 195, f2: 340, d: 0.2 }
+        ];
+        for (const b of blips) {
+          const osc = ctx.createOscillator();
+          const og = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(b.f1, now + b.t);
+          osc.frequency.exponentialRampToValueAtTime(b.f2, now + b.t + b.d);
+          og.gain.setValueAtTime(0.0001, now + b.t);
+          og.gain.linearRampToValueAtTime(this.sfxLevel(0.16), now + b.t + 0.04);
+          og.gain.exponentialRampToValueAtTime(0.0008, now + b.t + b.d);
+          osc.connect(og);
+          og.connect(ctx.destination);
+          osc.start(now + b.t);
+          osc.stop(now + b.t + b.d + 0.02);
+        }
+      } else if (kind === 'cold-sniffle') {
+        // Low chest thump on the two cough bursts
+        for (const t0 of [0.5, 0.92]) {
+          const osc = ctx.createOscillator();
+          const og = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(165, now + t0);
+          osc.frequency.exponentialRampToValueAtTime(72, now + t0 + 0.18);
+          og.gain.setValueAtTime(this.sfxLevel(0.22), now + t0);
+          og.gain.exponentialRampToValueAtTime(0.0008, now + t0 + 0.2);
+          osc.connect(og);
+          og.connect(ctx.destination);
+          osc.start(now + t0);
+          osc.stop(now + t0 + 0.22);
+        }
+      }
     } catch {
       // Safe no-op
     }

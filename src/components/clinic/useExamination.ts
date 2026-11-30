@@ -53,14 +53,23 @@ export function useExamination(selectedCase: PatientCase, yDucPoints: number, pu
     setClues((prev) => (prev.includes(tag) ? prev : [...prev, tag]));
   };
 
+  const auscultateTimerRef = useRef<number | null>(null);
+
   const handlePlayAuscultation = () => {
+    if (auscultateTimerRef.current !== null) {
+      window.clearTimeout(auscultateTimerRef.current);
+    }
     setAuscultating(true);
     apothecaryAudio.playAuscultation(selectedCase.auscultationType ?? 'cold-sniffle');
     if (!inspectedAudio) {
       setInspectedAudio(true);
       addClue(`Văn chẩn: ${selectedCase.audioObservation}`);
+      pushCallout('Văn Chẩn hoàn tất · Đã chép vào Sổ Manh Mối!', 'jade');
     }
-    window.setTimeout(() => setAuscultating(false), 900);
+    auscultateTimerRef.current = window.setTimeout(() => {
+      setAuscultating(false);
+      auscultateTimerRef.current = null;
+    }, 1520);
   };
 
   const effectiveMaxInquiries = selectedCase.maxInquiries + (incenseLitCaseId === selectedCase.id ? 1 : 0);

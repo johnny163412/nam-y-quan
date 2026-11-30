@@ -25,6 +25,7 @@ export const TienDuongRoom: React.FC<{ ctx: ClinicCtx }> = ({ ctx }) => {
     setActiveToolDrawer,
     askedIds,
     clues,
+    inspectedAudio,
     auscultating,
     diagnosis,
     bienChung,
@@ -220,24 +221,58 @@ export const TienDuongRoom: React.FC<{ ctx: ClinicCtx }> = ({ ctx }) => {
               )}
 
               {activeToolDrawer === 'van' && (
-                <div className="auscultation-box">
+                <div className={`auscultation-box ${auscultating ? 'is-listening' : ''} ${inspectedAudio ? 'is-inspected' : ''}`}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '10px' }}>
-                    <strong>Lắng nghe thanh âm &amp; hơi thở:</strong>
+                    <strong>Văn Chẩn — Ống Trúc Nghe Thanh Âm</strong>
                     <button
                       type="button"
                       className="btn-cinnabar"
                       style={{ padding: '6px 12px', fontSize: '0.82rem' }}
                       onClick={handlePlayAuscultation}
                     >
-                      {auscultating ? 'Đang lắng nghe...' : 'Nghe hơi thở & tiếng ho'}
+                      {auscultating
+                        ? 'Đang áp ống trúc nghe...'
+                        : inspectedAudio
+                        ? 'Nghe lại hơi thở & tiếng ho'
+                        : 'Nghe hơi thở & tiếng ho'}
                     </button>
                   </div>
-                  <div className={`auscultation-wave ${auscultating ? 'is-playing' : ''}`} aria-hidden="true">
-                    <span /><span /><span /><span /><span /><span /><span /><span />
+                  <div
+                    className={`auscultation-wave ${auscultating ? 'is-playing' : ''}`}
+                    aria-hidden="true"
+                  >
+                    {Array.from({ length: 14 }).map((_, i) => (
+                      <span key={i} style={{ '--bar-i': i } as React.CSSProperties} />
+                    ))}
                   </div>
-                  <p style={{ margin: '8px 0 0', fontFamily: 'var(--font-serif)', fontSize: '0.94rem' }}>
-                    <GlossaryText text={selectedCase.audioObservation} />
-                  </p>
+                  {!inspectedAudio && !auscultating ? (
+                    <p className="auscultation-prompt">
+                      Bấm <strong>“Nghe hơi thở &amp; tiếng ho”</strong> để áp ống trúc lắng nghe nhịp thở, thanh âm và ghi nhận manh mối Văn Chẩn.
+                    </p>
+                  ) : (
+                    <div className="auscultation-result-card">
+                      <div className="auscultation-meta-row">
+                        <span className="auscultation-kind-pill">
+                          {selectedCase.auscultationType === 'wheeze-heat'
+                            ? 'Âm sắc: Khò khè · Nhiệt đàm'
+                            : selectedCase.auscultationType === 'weak-breath'
+                            ? 'Âm sắc: Hơi thở yếu · Khí hư'
+                            : selectedCase.auscultationType === 'sigh-stagnation'
+                            ? 'Âm sắc: Hay thở dài · Khí uất'
+                            : selectedCase.auscultationType === 'normal-gurgle'
+                            ? 'Âm sắc: Sôi bụng · Tỳ vị trệ'
+                            : 'Âm sắc: Khúc khắc · Phong hàn'}
+                        </span>
+                        <span className="auscultation-saved-chip">
+                          <AntiqueIcon name="check-seal" size={12} />
+                          <span>Đã chép vào Sổ Manh Mối</span>
+                        </span>
+                      </div>
+                      <p style={{ margin: '6px 0 0', fontFamily: 'var(--font-serif)', fontSize: '0.94rem', lineHeight: 1.48 }}>
+                        <GlossaryText text={selectedCase.audioObservation} />
+                      </p>
+                    </div>
+                  )}
                 </div>
               )}
 
