@@ -7528,7 +7528,28 @@ button {
 .prop-label strong,
 .drawer-herb-title,
 .seal-face,
-.garden-pot-info strong {
+.garden-pot-info strong,
+.spatial-overlay-bar strong,
+.toggle-pill,
+.tag-badge,
+.radar-summary-col strong,
+.village-map-compass-stamp,
+.house-pin-label,
+.honor-seal-stamp span,
+.achievement-card-title,
+.teacher-review summary,
+.teacher-review-col h4 {
   font-family: var(--font-sans);
   letter-spacing: 0;
+}
+
+/* Phones: give the cân tiểu ly the full card width and a readable reading line */
+@media (max-width: 680px) {
+  .coherent-scale-assembly {
+    padding: 6px 0 10px;
+  }
+  .steelyard-reading {
+    font-size: 0.9rem;
+    padding: 0 8px;
+  }
 }

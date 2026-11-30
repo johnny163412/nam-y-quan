@@ -346,7 +346,7 @@ export const TangThuCac: React.FC<TangThuCacProps> = ({
                 }}
               />
               <div style={{ fontSize: '0.82rem' }}>
-                <strong style={{ fontFamily: 'var(--font-serif)', fontSize: '0.92rem', display: 'block', marginBottom: '4px' }}>
+                <strong style={{ fontFamily: 'var(--font-sans)', fontSize: '0.92rem', display: 'block', marginBottom: '4px' }}>
                   Cổ Đồ Mộc Bản Thế Kỷ XVII — Đốc Mạch Kinh Huyệt Đồ
                 </strong>
                 <span className="muted-note">

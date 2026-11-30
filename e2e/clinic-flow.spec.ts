@@ -191,6 +191,21 @@ test('cân tiểu ly: the scooped herb lands on the pan; sliding the quả cân 
   await expect(page.locator('.steelyard-reading')).toHaveClass(/is-level/);
 });
 
+test('cân tiểu ly on a phone: a tap near the 4-tiền sao snaps the quả cân onto it', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'touch snapping only applies to fingers');
+  await enterClinic(page);
+  await goRoom(page, 'Dược Các');
+  await pickHerb(page, 'Tía tô');
+  await page.locator('.steelyard-svg').scrollIntoViewIfNeeded();
+  // 3.8 tiền in beam units (sao 0 at x=260, 86 per tiền) mapped to the screen
+  const pt = await page.locator('.steelyard-svg').evaluate((svg: SVGSVGElement) => {
+    const p = new DOMPoint(260 + 3.8 * 86, 70).matrixTransform(svg.getScreenCTM()!);
+    return { x: p.x, y: p.y };
+  });
+  await page.touchscreen.tap(pt.x, pt.y);
+  await expect(page.locator('.paper-packet.packet-quan .dish-mini-pill.weighed')).toHaveText('4 tiền');
+});
+
 test('a patient left waiting 4 minutes gets worse and the desk shows a "Bệnh chuyển nặng" pill', async ({ page }) => {
   await page.clock.install();
   await enterClinic(page);

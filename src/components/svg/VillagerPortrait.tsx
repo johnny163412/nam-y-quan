@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { ambientFrame } from '../ambientFrame';
+import { ambientLoop } from '../ambientFrame';
 import { useOnScreen } from '../useOnScreen';
 import { PatientCase } from '../../types/tcm';
 import { AntiqueIcon, AntiqueIconName } from './AntiqueIcons';
@@ -95,7 +95,6 @@ export const VillagerPortrait: React.FC<VillagerPortraitProps> = ({
     };
     const parts: SymptomParticle[] = [];
     let tick = 0;
-    let stop = () => {};
 
     const spawn = () => {
       if (mood === 'recovered') {
@@ -146,29 +145,31 @@ export const VillagerPortrait: React.FC<VillagerPortraitProps> = ({
       }
     };
 
-    const frame = () => {
-      tick += 1;
+    const frame = (k: number) => {
+      const prev = tick;
+      tick += k;
+      const every = (n: number) => Math.floor(tick / n) > Math.floor(prev / n);
       ctx.clearRect(0, 0, w, h);
 
-      if (mood === 'recovered' && tick % 7 === 0 && parts.length < 18) spawn();
-      else if (coldHeat <= -35 && tick % 20 === 0 && parts.length < 10) spawn();
-      else if (coldHeat >= 35 && tick % 24 === 0 && parts.length < 8) spawn();
-      else if (tick % 22 === 0 && parts.length < 10) spawn();
+      if (mood === 'recovered' && every(7) && parts.length < 18) spawn();
+      else if (coldHeat <= -35 && every(20) && parts.length < 10) spawn();
+      else if (coldHeat >= 35 && every(24) && parts.length < 8) spawn();
+      else if (every(22) && parts.length < 10) spawn();
 
       for (let i = parts.length - 1; i >= 0; i--) {
         const p = parts[i];
-        p.life += 1;
+        p.life += k;
         if (p.life >= p.maxLife) {
           parts.splice(i, 1);
           continue;
         }
         const prog = p.life / p.maxLife;
         const alpha = prog < 0.25 ? prog / 0.25 : Math.max(0, 1 - (prog - 0.25) / 0.75);
-        p.x += p.vx;
-        p.y += p.vy;
+        p.x += p.vx * k;
+        p.y += p.vy * k;
 
         if (p.kind === 'mist') {
-          p.r += 0.12;
+          p.r += 0.12 * k;
           const g = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, p.r);
           g.addColorStop(0, `rgba(240, 248, 255, ${alpha * 0.32})`);
           g.addColorStop(1, 'rgba(240, 248, 255, 0)');
@@ -205,12 +206,9 @@ export const VillagerPortrait: React.FC<VillagerPortraitProps> = ({
           ctx.fill();
         }
       }
-
-      stop = ambientFrame(frame);
     };
 
-    stop = ambientFrame(frame);
-    return () => stop();
+    return ambientLoop(frame);
   }, [coldHeat, mood, patientCase.id, onScreen]);
 
   const toolBadge = activeExamTool ? EXAM_TOOL_META[activeExamTool] : null;

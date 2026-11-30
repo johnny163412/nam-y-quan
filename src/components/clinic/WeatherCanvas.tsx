@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { ambientFrame } from '../ambientFrame';
+import { ambientLoop } from '../ambientFrame';
 import { useOnScreen } from '../useOnScreen';
 
 export type WeatherKind = 'drizzle' | 'cold-rain' | 'haze' | 'leaves';
@@ -50,10 +50,9 @@ export const WeatherCanvas: React.FC<{ kind: WeatherKind }> = ({ kind }) => {
     }));
     const slant = kind === 'cold-rain' ? -0.32 : -0.12;
 
-    let stop = () => {};
     let t = 0;
-    const draw = () => {
-      t += 0.016;
+    const draw = (k: number) => {
+      t += 0.016 * k;
       ctx.clearRect(0, 0, W, H);
 
       // slow banks of mist (rain) or heat bloom (summer) behind everything
@@ -74,8 +73,8 @@ export const WeatherCanvas: React.FC<{ kind: WeatherKind }> = ({ kind }) => {
       const gust = kind === 'cold-rain' ? 1 + 0.6 * Math.max(0, Math.sin(t * 0.7)) : 1;
       for (const d of drops) {
         if (kind === 'drizzle' || kind === 'cold-rain') {
-          d.y += d.v;
-          d.x += d.v * slant * gust;
+          d.y += d.v * k;
+          d.x += d.v * slant * gust * k;
           if (d.y > H) {
             d.y = -d.len;
             d.x = Math.random() * (W + 80);
@@ -88,8 +87,8 @@ export const WeatherCanvas: React.FC<{ kind: WeatherKind }> = ({ kind }) => {
           ctx.stroke();
         } else if (kind === 'haze') {
           // pollen and dust drifting up through the heat
-          d.y -= d.v * 0.5;
-          d.x += Math.sin(t + d.phase) * 0.3;
+          d.y -= d.v * 0.5 * k;
+          d.x += Math.sin(t + d.phase) * 0.3 * k;
           if (d.y < -4) d.y = H + 4;
           ctx.fillStyle = `rgba(255, 228, 160, ${d.a * (0.5 + 0.5 * Math.sin(t * 2 + d.phase))})`;
           ctx.beginPath();
@@ -97,9 +96,9 @@ export const WeatherCanvas: React.FC<{ kind: WeatherKind }> = ({ kind }) => {
           ctx.fill();
         } else {
           // autumn leaves tumbling down and across
-          d.y += d.v * 1.6;
-          d.x += 0.5 + Math.sin(t * 1.3 + d.phase) * 0.9;
-          d.rot += 0.03;
+          d.y += d.v * 1.6 * k;
+          d.x += (0.5 + Math.sin(t * 1.3 + d.phase) * 0.9) * k;
+          d.rot += 0.03 * k;
           if (d.y > H + 10 || d.x > W + 10) {
             d.y = -10;
             d.x = Math.random() * W - 60;
@@ -115,10 +114,12 @@ export const WeatherCanvas: React.FC<{ kind: WeatherKind }> = ({ kind }) => {
           ctx.restore();
         }
       }
-      if (!still) stop = ambientFrame(draw);
     };
-    draw();
-    return () => stop();
+    if (still) {
+      draw(1);
+      return;
+    }
+    return ambientLoop(draw);
   }, [kind, onScreen]);
 
   return <canvas ref={ref} width={W} height={H} className={`room-weather is-${kind}`} aria-hidden="true" />;

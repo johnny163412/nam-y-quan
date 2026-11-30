@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { ambientFrame } from './ambientFrame';
+import { ambientLoop } from './ambientFrame';
 import { useOnScreen } from './useOnScreen';
 
 interface AmbientParticlesCanvasProps {
@@ -42,18 +42,17 @@ export const AmbientParticlesCanvas: React.FC<AmbientParticlesCanvasProps> = ({ 
       phase: Math.random() * Math.PI * 2
     }));
 
-    let stop = () => {};
     let tick = 0;
 
-    const draw = () => {
-      tick += 0.03;
+    const draw = (k: number) => {
+      tick += 0.03 * k;
       ctx.clearRect(0, 0, w, h);
 
       particles.forEach((p) => {
-        p.x += p.vx;
-        p.y += p.vy;
+        p.x += p.vx * k;
+        p.y += p.vy * k;
         if (mode !== 'rain') {
-          p.x += Math.sin(tick + p.phase) * 0.25;
+          p.x += Math.sin(tick + p.phase) * 0.25 * k;
         }
         if (p.y > h + 14) p.y = -10;
         if (p.y < -14) p.y = h + 10;
@@ -86,12 +85,9 @@ export const AmbientParticlesCanvas: React.FC<AmbientParticlesCanvasProps> = ({ 
           ctx.fill();
         }
       });
-
-      stop = ambientFrame(draw);
     };
 
-    stop = ambientFrame(draw);
-    return () => stop();
+    return ambientLoop(draw);
   }, [mode, onScreen]);
 
   return (

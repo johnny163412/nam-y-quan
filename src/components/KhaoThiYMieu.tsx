@@ -113,7 +113,7 @@ const MasteryPentagonRadar: React.FC<{ progress: UserProgress }> = ({ progress }
         })}
       </svg>
       <div className="radar-summary-col">
-        <strong style={{ fontFamily: 'var(--font-serif)', color: '#2F1F12', fontSize: '0.98rem' }}>
+        <strong style={{ fontFamily: 'var(--font-sans)', color: '#2F1F12', fontSize: '0.98rem' }}>
           Ngũ Giác Tinh Thông Y Lý
         </strong>
         <p className="muted-note" style={{ margin: '4px 0 8px', fontSize: '0.82rem' }}>

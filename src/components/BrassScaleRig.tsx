@@ -179,7 +179,9 @@ export const BrassScaleRig: React.FC<BrassScaleRigProps> = ({
     const ctm = svg?.getScreenCTM();
     if (!svg || !ctm) return weightTien;
     const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse());
-    return (p.x - BEAM_X0) / PX_PER_TIEN;
+    const tien = (p.x - BEAM_X0) / PX_PER_TIEN;
+    // a finger can't place the bob within ±3 px on a phone-width beam, so touch snaps to half-tiền notches
+    return e.pointerType === 'mouse' ? tien : Math.round(tien * 2) / 2;
   };
 
   const rad = (springAngle * Math.PI) / 180;

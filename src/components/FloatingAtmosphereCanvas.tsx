@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { ambientFrame } from './ambientFrame';
+import { ambientLoop } from './ambientFrame';
 
 interface FloatingAtmosphereCanvasProps {
   activeRoom: 0 | 1 | 2 | 3;
@@ -66,16 +66,15 @@ export const FloatingAtmosphereCanvas: React.FC<FloatingAtmosphereCanvasProps> =
       };
     });
 
-    let stop = () => {};
     let t = 0;
-    const draw = () => {
-      t += 0.018;
+    const draw = (k: number) => {
+      t += 0.018 * k;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       for (const m of motes) {
-        m.x += m.vx + Math.sin(t + m.rot) * 0.25;
-        m.y += m.vy;
-        m.rot += m.vrot;
+        m.x += (m.vx + Math.sin(t + m.rot) * 0.25) * k;
+        m.y += m.vy * k;
+        m.rot += m.vrot * k;
 
         if (m.y < -30) m.y = canvas.height + 24;
         if (m.y > canvas.height + 30) m.y = -24;
@@ -109,11 +108,9 @@ export const FloatingAtmosphereCanvas: React.FC<FloatingAtmosphereCanvasProps> =
           ctx.restore();
         }
       }
-
-      stop = ambientFrame(draw);
     };
 
-    stop = ambientFrame(draw);
+    const stop = ambientLoop(draw);
     return () => {
       stop();
       window.removeEventListener('resize', resize);
