@@ -5,9 +5,9 @@
 const FRAME_60 = 1000 / 60;
 const MIN_GAP = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches ? 1000 / 30 - 3 : 0;
 
-/** k = how many 60 fps frames elapsed since the last step (1 on desktop, ~2 on phones, max 4). */
+/** k = how many 60 fps frames elapsed since the last step (1 at 60 Hz, ~0.42 at 144 Hz, 2 at 30 fps, max 4). */
 export function stepScale(gapMs: number): number {
-  return Math.min(Math.max(gapMs / FRAME_60, 0.5), 4);
+  return Math.min(gapMs / FRAME_60, 4);
 }
 
 /** Runs `step(k)` once per frame; multiply every per-frame increment by k so speed is the same at any fps. */
