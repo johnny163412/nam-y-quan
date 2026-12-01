@@ -1,3 +1,4 @@
+import { stepScale } from './ambientFrame';
 import React, { useEffect, useRef } from 'react';
 import { useOnScreen } from './useOnScreen';
 
@@ -134,10 +135,16 @@ export const ApothecaryVfxCanvas: React.FC<ApothecaryVfxCanvasProps> = ({
 
     let rafId = 0;
     let tick = 0;
+    let last = 0;
     let prevBurst = burstRef.current;
 
-    const frame = () => {
-      tick += 1;
+    // k scales every per-frame step so the effect runs at the same speed on 60, 90 and 120 Hz screens
+    const frame = (now: number) => {
+      const k = last ? stepScale(now - last) : 1;
+      last = now;
+      const prev = tick;
+      tick += k;
+      const every = (n: number, offset = 0) => Math.floor((tick - offset) / n) > Math.floor((prev - offset) / n);
       const curIntensity = Math.max(0.15, Math.min(1.0, intensityRef.current));
       ctx.clearRect(0, 0, w, h);
 
@@ -160,10 +167,10 @@ export const ApothecaryVfxCanvas: React.FC<ApothecaryVfxCanvasProps> = ({
 
       // 2. Spawners per mode
       if (mode === 'hearth') {
-        if (tick % (curIntensity > 0.7 ? 5 : 8) === 0 && particles.length < 48) {
+        if (every(curIntensity > 0.7 ? 5 : 8) && particles.length < 48) {
           spawnSteam(false);
         }
-        if ((tick % 4 === 0 && Math.random() < curIntensity * 0.6) || (burstRef.current && tick % 2 === 0)) {
+        if ((every(4) && Math.random() < curIntensity * 0.6) || (burstRef.current && every(2))) {
           spawnSpark(burstRef.current);
         }
         if (burstRef.current && !prevBurst) {
@@ -172,21 +179,21 @@ export const ApothecaryVfxCanvas: React.FC<ApothecaryVfxCanvasProps> = ({
         prevBurst = burstRef.current;
       } else if (mode === 'mortar') {
         // Periodic rhythm synced with pestle impact (~every 22 ticks)
-        if (tick % 24 === 6) {
+        if (every(24, 6)) {
           for (let i = 0; i < 14; i++) spawnMortarFlake();
           for (let i = 0; i < 4; i++) spawnSteam(false);
         }
       } else {
         // Wok Gold / Wok Honey
-        if (tick % 6 === 0 && particles.length < 46) spawnSteam(false);
-        if (tick % 5 === 0) spawnWokGlint();
-        if (tick % 8 === 0) spawnSpark(false);
+        if (every(6) && particles.length < 46) spawnSteam(false);
+        if (every(5)) spawnWokGlint();
+        if (every(8)) spawnSpark(false);
       }
 
       // 3. Particle update & render
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
-        p.life += 1;
+        p.life += k;
         if (p.life >= p.maxLife) {
           particles.splice(i, 1);
           continue;
@@ -196,9 +203,9 @@ export const ApothecaryVfxCanvas: React.FC<ApothecaryVfxCanvasProps> = ({
           progress < 0.2 ? progress / 0.2 : Math.max(0, 1 - (progress - 0.2) / 0.8);
 
         if (p.kind === 'steam') {
-          p.x += p.vx + Math.sin(tick * 0.05 + p.rot) * 0.45;
-          p.y += p.vy;
-          p.size += 0.22;
+          p.x += (p.vx + Math.sin(tick * 0.05 + p.rot) * 0.45) * k;
+          p.y += p.vy * k;
+          p.size += 0.22 * k;
           const grad = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, p.size);
           grad.addColorStop(0, `rgba(${p.hue}, ${alpha * 0.24})`);
           grad.addColorStop(1, `rgba(${p.hue}, 0)`);
@@ -207,9 +214,9 @@ export const ApothecaryVfxCanvas: React.FC<ApothecaryVfxCanvasProps> = ({
           ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
           ctx.fill();
         } else if (p.kind === 'spark' || p.kind === 'glint') {
-          p.x += p.vx + Math.sin(tick * 0.14 + p.y * 0.05) * 0.25;
-          p.y += p.vy;
-          p.vy += p.kind === 'spark' ? 0.015 : 0.03;
+          p.x += (p.vx + Math.sin(tick * 0.14 + p.y * 0.05) * 0.25) * k;
+          p.y += p.vy * k;
+          p.vy += (p.kind === 'spark' ? 0.015 : 0.03) * k;
           ctx.save();
           ctx.globalCompositeOperation = 'lighter';
           ctx.fillStyle = `rgba(${p.hue}, ${alpha * 0.9})`;
@@ -218,10 +225,10 @@ export const ApothecaryVfxCanvas: React.FC<ApothecaryVfxCanvasProps> = ({
           ctx.fill();
           ctx.restore();
         } else if (p.kind === 'flake') {
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vy += 0.19; // gravity
-          p.rot += p.vRot;
+          p.x += p.vx * k;
+          p.y += p.vy * k;
+          p.vy += 0.19 * k; // gravity
+          p.rot += p.vRot * k;
           ctx.save();
           ctx.translate(p.x, p.y);
           ctx.rotate(p.rot);

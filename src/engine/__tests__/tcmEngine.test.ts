@@ -200,7 +200,6 @@ describe('Nam Y Quán — YHCT Core Engine & Data Integrity', () => {
     apothecaryAudio.setEnabled(false);
     apothecaryAudio.setVolumes(0.7, 0.5);
     apothecaryAudio.setActiveRoom(1);
-    apothecaryAudio.setElementMood('moc');
     expect(() => apothecaryAudio.playPulseBeat(0.8)).not.toThrow();
     expect(() => apothecaryAudio.playHerbDrop()).not.toThrow();
     expect(() => apothecaryAudio.playDrawerSlide(true)).not.toThrow();

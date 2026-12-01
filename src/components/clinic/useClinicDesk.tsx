@@ -22,13 +22,11 @@ import { SOLAR_TERM_WEATHER, WeatherKind } from './WeatherCanvas';
 import { applyCrisisRules, evaluateReferral } from '../../engine/crisis';
 
 export interface ClinicDeskProps {
-  unlockedChapter: 1 | 2 | 3;
   completedCases: Record<string, { bestScore: number }>;
   caseLedger: CaseLedgerEntry[];
   yDucPoints: number;
   dayCount: number;
   pendingFollowUps: PendingFollowUp[];
-  currentStreak: number;
   songAnClearedIds: string[];
   discoveredFormulas: string[];
   freshHerbIds: string[];
@@ -54,13 +52,11 @@ export interface ClinicDeskProps {
 /** All ClinicDesk state and handlers; the rooms read them through `ctx`. */
 export function useClinicDesk(props: ClinicDeskProps) {
   const {
-  unlockedChapter: _unlockedChapter,
   completedCases,
   caseLedger,
   yDucPoints,
   dayCount,
   pendingFollowUps,
-  currentStreak: _currentStreak,
   songAnClearedIds,
   discoveredFormulas,
   freshHerbIds,
@@ -164,8 +160,7 @@ export function useClinicDesk(props: ClinicDeskProps) {
   useEffect(() => {
     lockViewportScrollZero();
     apothecaryAudio.setActiveRoom(activeRoom);
-    apothecaryAudio.setElementMood(selectedCase.targetDiagnosis.primaryElement);
-  }, [activeRoom, selectedCase.targetDiagnosis.primaryElement, lockViewportScrollZero]);
+  }, [activeRoom, lockViewportScrollZero]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -399,13 +394,11 @@ export function useClinicDesk(props: ClinicDeskProps) {
     ...exam,
     ...rx,
     ...brew,
-    _unlockedChapter,
     completedCases,
     caseLedger,
     yDucPoints,
     dayCount,
     pendingFollowUps,
-    _currentStreak,
     songAnClearedIds,
     discoveredFormulas,
     freshHerbIds,

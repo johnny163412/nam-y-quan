@@ -124,7 +124,8 @@ export const RoomBackdrop: React.FC<RoomBackdropProps> = ({ room, night, healthT
         </div>
       )}
       <div className="room-depth-layer is-base">
-        <img src={src('base')} alt="" fetchPriority={room === 'tien-duong' ? 'high' : undefined} decoding="async" />
+        {/* React 18 only knows the lowercase attribute (camelCase warns); its types only know camelCase, hence the spread */}
+        <img src={src('base')} alt="" {...(room === 'tien-duong' ? { fetchpriority: 'high' } : {})} decoding="async" />
         {cfg.bamboo && <BambooShadow />}
         {lights('base')}
       </div>

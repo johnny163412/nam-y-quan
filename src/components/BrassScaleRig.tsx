@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { stepScale } from './ambientFrame';
 import { CLASSICAL_FORMULAS } from '../data/formulas';
 import { HERB_MAP } from '../data/herbs';
 import {
@@ -155,10 +156,18 @@ export const BrassScaleRig: React.FC<BrassScaleRigProps> = ({
       return;
     }
     let rafId = 0;
-    const step = () => {
-      const disp = targetRef.current - angleRef.current;
-      velRef.current = velRef.current * 0.86 + disp * 0.088;
-      angleRef.current += velRef.current;
+    let last = 0;
+    let pending = 0;
+    // the spring is tuned per 60 Hz step: run as many steps as real time has passed, so 90/120 Hz screens don't bounce faster
+    const step = (now: number) => {
+      pending += last ? stepScale(now - last) : 1;
+      last = now;
+      let disp = targetRef.current - angleRef.current;
+      for (; pending >= 1; pending -= 1) {
+        disp = targetRef.current - angleRef.current;
+        velRef.current = velRef.current * 0.86 + disp * 0.088;
+        angleRef.current += velRef.current;
+      }
       if (Math.abs(disp) > 0.015 || Math.abs(velRef.current) > 0.015) {
         setSpringAngle(angleRef.current);
         rafId = requestAnimationFrame(step);

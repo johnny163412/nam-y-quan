@@ -1,4 +1,4 @@
-import { AuscultationType, BotanicalMotif, ElementKey } from '../types/tcm';
+import { AuscultationType, BotanicalMotif } from '../types/tcm';
 
 export type VoiceArchetype = 'elder' | 'lady' | 'youth' | 'merchant';
 
@@ -100,10 +100,6 @@ class ApothecaryAudio {
       }
       this.startBgmCrossfade(room === 2 ? 1 : 0);
     }
-  }
-
-  setElementMood(_element: ElementKey): void {
-    // Reserved for future per-element acoustic flourishes
   }
 
   private applyRoomAcousticProfile(): void {
