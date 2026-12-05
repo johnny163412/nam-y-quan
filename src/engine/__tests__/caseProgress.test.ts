@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { STORY_CASES } from '../../data/cases';
-import { applyCaseResult } from '../caseProgress';
+import { applyCaseResult, GIA_TRUYEN_CURES, saveCustomFormula } from '../caseProgress';
 import { createDefaultProgress } from '../storage';
 import { EvaluationResult, PatientCase, UserProgress } from '../../types/tcm';
 
@@ -43,5 +43,18 @@ describe('applyCaseResult (saved progress after a stamped case)', () => {
     expect(lost.yDucPoints).toBe(won.yDucPoints);
     expect(lost.dayCount).toBe(3);
     expect(lost.completedCases['c1-phong-han'].bestScore).toBe(90);
+  });
+
+  it('a saved formula counts cures with the same herbs (any order) and is renamed, not duplicated, on re-save', () => {
+    const c = caseById('c1-phong-han');
+    const slots = { quan: c.idealQuanHerb, than: null, ta: null, su: null };
+    let p = { ...createDefaultProgress(), customFormulas: saveCustomFormula([], 'Phương của ta', slots) };
+    for (let i = 0; i < GIA_TRUYEN_CURES; i++) p = stamp(p, 'c1-phong-han', 90);
+    p = stamp(p, 'c1-phong-han', 40); // a failure does not count
+    expect(p.customFormulas?.[0].cures).toBe(GIA_TRUYEN_CURES);
+
+    const renamed = saveCustomFormula(p.customFormulas ?? [], 'Gia truyền họ Lê', { quan: null, than: null, ta: null, su: c.idealQuanHerb });
+    expect(renamed).toHaveLength(1);
+    expect(renamed[0]).toMatchObject({ name: 'Gia truyền họ Lê', cures: GIA_TRUYEN_CURES });
   });
 });

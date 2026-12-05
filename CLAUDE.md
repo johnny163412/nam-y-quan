@@ -36,7 +36,7 @@
 # Local dev server
 npm run dev
 
-# Run all 40 unit & integrity tests (data, solvability, contraindications, art existence, zero-emoji check)
+# Run all 41 unit & integrity tests (data, solvability, contraindications, art existence, zero-emoji check)
 npx vitest run
 
 # Type-check + production build

@@ -7347,3 +7347,43 @@ button {
   max-height: 6.2em;
   overflow-y: auto;
 }
+
+/* Tự lập phương: save the current prescription under a name, reuse it, gia truyền after 3 cures */
+.custom-formula-save {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 6px;
+}
+.custom-formula-save input {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 7px;
+  font-size: 16px; /* below 16px mobile browsers zoom the page on focus */
+  background: rgba(255, 245, 224, 0.1);
+  border: 1px solid rgba(207, 160, 82, 0.5);
+  border-radius: 4px;
+  color: #fff5df;
+}
+.custom-formula-save button {
+  padding: 2px 8px;
+  font-size: 0.74rem;
+  white-space: nowrap;
+}
+.formula-quick-item.is-custom {
+  background: rgba(35, 87, 76, 0.3);
+}
+.custom-formula-badge {
+  font-size: 0.68rem;
+  color: #e7b96a;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+/* The Bốc Cổ Phương chip sits near the left edge on phones: open the popover rightward so it stays on screen */
+@media (max-width: 600px) {
+  .formula-quick-popover {
+    left: 0;
+    right: auto;
+  }
+}

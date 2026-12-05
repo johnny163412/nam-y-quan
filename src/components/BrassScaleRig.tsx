@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { stepScale } from './ambientFrame';
 import { CLASSICAL_FORMULAS } from '../data/formulas';
+import { GIA_TRUYEN_CURES } from '../engine/caseProgress';
+import type { CustomFormula } from '../types/tcm';
 import { HERB_MAP } from '../data/herbs';
 import {
   DOSE_TIEN,
@@ -59,6 +61,9 @@ interface BrassScaleRigProps {
   onSelectSlot: (role: RoleSlot) => void;
   onAssignHerb: (role: RoleSlot, herbId: string | null) => void;
   onApplyFormula?: (formula: ClassicalFormula) => void;
+  customFormulas?: CustomFormula[];
+  onApplyCustom?: (formula: CustomFormula) => void;
+  onSaveCustom?: (name: string) => void;
 }
 
 function toPct(v: number): number {
@@ -106,9 +111,14 @@ export const BrassScaleRig: React.FC<BrassScaleRigProps> = ({
   onChangeDiagnosis,
   onSelectSlot,
   onAssignHerb,
-  onApplyFormula
+  onApplyFormula,
+  customFormulas = [],
+  onApplyCustom,
+  onSaveCustom
 }) => {
   const [showFormulaScroll, setShowFormulaScroll] = useState(false);
+  const [customName, setCustomName] = useState('');
+  const hasHerbs = Object.values(slots).some(Boolean);
   // Cân tiểu ly: the pan (hook x=80) and the sliding quả cân balance about the đề (x=200).
   const anyFilled = Boolean(slots.quan || slots.than || slots.ta || slots.su);
   const [caseOpen, setCaseOpen] = useState(anyFilled);
@@ -330,7 +340,64 @@ export const BrassScaleRig: React.FC<BrassScaleRigProps> = ({
                         Đóng
                       </button>
                     </div>
+                    {onSaveCustom && (
+                      <form
+                        className="custom-formula-save"
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          if (!hasHerbs || !customName.trim()) return;
+                          onSaveCustom(customName.trim());
+                          setCustomName('');
+                        }}
+                      >
+                        <input
+                          value={customName}
+                          onChange={(e) => setCustomName(e.target.value)}
+                          maxLength={40}
+                          placeholder={hasHerbs ? 'Đặt tên phương đang bốc...' : 'Bốc vị thuốc trước rồi đặt tên'}
+                          aria-label="Tên phương tự lập"
+                          disabled={!hasHerbs}
+                        />
+                        <button type="submit" className="btn-secondary" disabled={!hasHerbs || !customName.trim()}>
+                          Lưu phương
+                        </button>
+                      </form>
+                    )}
                     <div className="formula-popover-list">
+                      {onApplyCustom &&
+                        customFormulas.map((f) => {
+                          const giaTruyen = f.cures >= GIA_TRUYEN_CURES;
+                          return (
+                            <button
+                              key={f.id}
+                              type="button"
+                              className={`formula-quick-item is-custom ${giaTruyen ? 'is-known' : ''}`}
+                              onClick={() => {
+                                onApplyCustom(f);
+                                setShowFormulaScroll(false);
+                              }}
+                            >
+                              <div style={{ display: 'flex', justifyContent: 'space-between', gap: '6px', alignItems: 'center' }}>
+                                <strong>{f.name}</strong>
+                                <span className="custom-formula-badge">
+                                  {giaTruyen ? (
+                                    <>
+                                      <AntiqueIcon name="star-seal" size={11} /> <span>Gia truyền</span>
+                                    </>
+                                  ) : (
+                                    `Tự lập · chữa khỏi ${f.cures}/${GIA_TRUYEN_CURES}`
+                                  )}
+                                </span>
+                              </div>
+                              <span style={{ fontSize: '0.72rem', color: '#E8D6B4' }}>
+                                {Object.values(f.slots)
+                                  .filter((id): id is string => Boolean(id))
+                                  .map((id) => HERB_MAP[id]?.name ?? id)
+                                  .join(' + ')}
+                              </span>
+                            </button>
+                          );
+                        })}
                       {CLASSICAL_FORMULAS.map((f) => {
                         const isKnown = discoveredFormulas.includes(f.id);
                         return (

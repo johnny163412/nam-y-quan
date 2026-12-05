@@ -1,5 +1,5 @@
 import { SONG_AN_PAIRS } from '../data/cases';
-import { CaseLedgerEntry, DecoctionChoice, EvaluationResult, PatientCase, PrescriptionSlots, UserProgress } from '../types/tcm';
+import { CaseLedgerEntry, CustomFormula, DecoctionChoice, EvaluationResult, PatientCase, PrescriptionSlots, UserProgress } from '../types/tcm';
 import { computeRank, recordMistakes } from './examEngine';
 import { planFollowUp } from './followUp';
 
@@ -7,6 +7,20 @@ export interface CaseMeta {
   slots: PrescriptionSlots;
   acupoints: string[];
   decoction?: DecoctionChoice;
+}
+
+export const GIA_TRUYEN_CURES = 3;
+const MAX_CUSTOM_FORMULAS = 8;
+
+const herbKey = (slots: PrescriptionSlots) =>
+  Object.values(slots).filter(Boolean).sort().join('+');
+
+/** Saves the current herbs under a name; the same herb set is renamed, not duplicated. Newest first, capped. */
+export function saveCustomFormula(list: CustomFormula[], name: string, slots: PrescriptionSlots): CustomFormula[] {
+  const key = herbKey(slots);
+  const same = list.find((f) => herbKey(f.slots) === key);
+  const saved: CustomFormula = { id: same?.id ?? `tu-lap-${Date.now()}`, name, slots: { ...slots }, cures: same?.cures ?? 0 };
+  return [saved, ...list.filter((f) => f !== same)].slice(0, MAX_CUSTOM_FORMULAS);
 }
 
 /** The saved progress after a stamped case: chapters, streak, Y Đức, Song Án, ledger, tái khám. Pure. */
@@ -79,6 +93,11 @@ export function applyCaseResult(
     const formulaSet = new Set(next.discoveredFormulas ?? []);
     result.matchedFormulas.forEach((f) => formulaSet.add(f.id));
     next.discoveredFormulas = Array.from(formulaSet);
+  }
+
+  if (meta?.slots && result.passed && prev.customFormulas?.length) {
+    const key = herbKey(meta.slots);
+    next.customFormulas = prev.customFormulas.map((f) => (herbKey(f.slots) === key ? { ...f, cures: f.cures + 1 } : f));
   }
 
   if (meta) {

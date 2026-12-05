@@ -14,7 +14,7 @@ import {
 } from './data/achievements';
 import { apothecaryAudio } from './engine/audio';
 import { computeRank } from './engine/examEngine';
-import { applyCaseResult, CaseMeta } from './engine/caseProgress';
+import { applyCaseResult, CaseMeta, saveCustomFormula } from './engine/caseProgress';
 import { createDefaultProgress, loadProgress, saveProgress } from './engine/storage';
 import { EvaluationResult, PatientCase, UserProgress } from './types/tcm';
 
@@ -175,6 +175,10 @@ export const App: React.FC = () => {
           pendingFollowUps={progress.pendingFollowUps ?? []}
           songAnClearedIds={progress.songAnClearedIds ?? []}
           discoveredFormulas={progress.discoveredFormulas ?? []}
+          customFormulas={progress.customFormulas ?? []}
+          onSaveCustomFormula={(name, slots) =>
+            setProgress((prev) => ({ ...prev, customFormulas: saveCustomFormula(prev.customFormulas ?? [], name, slots) }))
+          }
           freshHerbIds={progress.freshHerbIds ?? []}
           gardenGrowth={progress.gardenGrowth ?? {}}
           mentorDismissed={Boolean(progress.mentorDismissed)}

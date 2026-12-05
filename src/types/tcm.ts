@@ -369,6 +369,16 @@ export interface UserProgress {
   hoanhPhi?: string[];
   /** Most recent desk mistakes, replayed in Khảo Thí Y Miếu. */
   mistakes?: MistakeEntry[];
+  /** Tự lập phương: prescriptions the player saved under their own name. */
+  customFormulas?: CustomFormula[];
+}
+
+export interface CustomFormula {
+  id: string;
+  name: string;
+  slots: PrescriptionSlots;
+  /** Patients cured with exactly these herbs; at GIA_TRUYEN_CURES the formula becomes gia truyền. */
+  cures: number;
 }
 
 export interface PendingFollowUp {

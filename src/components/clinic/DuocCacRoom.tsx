@@ -14,6 +14,9 @@ import { RoomBackdrop } from './RoomBackdrop';
 export const DuocCacRoom: React.FC<{ ctx: ClinicCtx }> = ({ ctx }) => {
   const {
     discoveredFormulas,
+    customFormulas,
+    onSaveCustomFormula,
+    handleApplyCustom,
     freshHerbIds,
     onOpenCodexHerb,
     selectedCase,
@@ -133,6 +136,9 @@ export const DuocCacRoom: React.FC<{ ctx: ClinicCtx }> = ({ ctx }) => {
           onSelectSlot={setSelectedSlot}
           onAssignHerb={handleAssignHerb}
           onApplyFormula={handleApplyFormula}
+          customFormulas={customFormulas}
+          onApplyCustom={handleApplyCustom}
+          onSaveCustom={(name) => onSaveCustomFormula(name, slots)}
         />
 
         <PaoZhiRig

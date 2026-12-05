@@ -3,7 +3,7 @@ import { detectActiveFormulas } from '../../data/formulas';
 import { HERB_MAP, HERBS } from '../../data/herbs';
 import { apothecaryAudio } from '../../engine/audio';
 import { assignHerbToSlot, emptySlots } from '../../engine/tcmEngine';
-import { ClassicalFormula, Herb, PaoZhiMethod, PrescriptionSlots, RoleSlot, SlotDoses, SlotPaoZhi } from '../../types/tcm';
+import { ClassicalFormula, CustomFormula, Herb, PaoZhiMethod, PrescriptionSlots, RoleSlot, SlotDoses, SlotPaoZhi } from '../../types/tcm';
 import { ScoopAnimationState } from '../svg/HealerHandOverlay';
 
 type PushCallout = (text: string, tone?: 'gold' | 'jade' | 'cinnabar') => void;
@@ -120,12 +120,18 @@ export function usePrescription(freshHerbIds: string[], pushCallout: PushCallout
       }
     });
     if (!nextSlots.su) nextSlots.su = 'cam-thao';
+    loadSlots(nextSlots, `Cộng Hưởng Cổ Phương: ${formula.name}`);
+  };
+
+  const handleApplyCustom = (formula: CustomFormula) => loadSlots({ ...formula.slots }, `Bốc phương tự lập: ${formula.name}`);
+
+  const loadSlots = (nextSlots: PrescriptionSlots, callout: string) => {
     setSlots(nextSlots);
     setPacketWrapped(false);
     setSlotPaoZhi({});
     setSelectedSlot('ta');
     apothecaryAudio.playHerbDrop();
-    pushCallout(`Cộng Hưởng Cổ Phương: ${formula.name}`, 'gold');
+    pushCallout(callout, 'gold');
     if (nextSlots.quan && HERB_MAP[nextSlots.quan]) {
       triggerScoopAnimation(HERB_MAP[nextSlots.quan]!, 'quan');
     }
@@ -253,6 +259,7 @@ export function usePrescription(freshHerbIds: string[], pushCallout: PushCallout
     triggerScoopAnimation,
     handleAssignHerb,
     handleApplyFormula,
+    handleApplyCustom,
     handleSelectPaoZhi,
     handleToggleDrawer,
     handleScoopFromDrawer,

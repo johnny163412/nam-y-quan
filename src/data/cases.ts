@@ -53,7 +53,18 @@ export const STORY_CASES: PatientCase[] = [
       { id: 'q3', topic: 'Khát & Uống', question: 'Miệng có khát, muốn uống nước mát hay nước nóng?', answer: 'Không khát chút nào, chỉ thèm bát nước gừng nóng.', clueTag: 'Bất khát -> Hàn chứng' },
       { id: 'q4', topic: 'Đầu & Cổ gáy', question: 'Đau nhức vùng nào nhất?', answer: 'Đau ê ẩm sau gáy và nhức mỏi khắp bả vai.', clueTag: 'Kinh Thái Dương bị phong hàn bó' },
       { id: 'q5', topic: 'Đại tiểu tiện', question: 'Đi ngoài và nước tiểu thế nào?', answer: 'Nước tiểu trong, đi bình thường.', clueTag: 'Không có Lý nhiệt' },
-      { id: 'q6', topic: 'Họng & Đờm', question: 'Cổ họng có sưng rát không?', answer: 'Không đau rát họng, chỉ chảy nước mũi trong.', clueTag: 'Loại trừ Phong Nhiệt' }
+      { id: 'q6', topic: 'Họng & Đờm', question: 'Cổ họng có sưng rát không?', answer: 'Không đau rát họng, chỉ chảy nước mũi trong.', clueTag: 'Loại trừ Phong Nhiệt' },
+      {
+        id: 'q7',
+        topic: 'Sốt cao',
+        question: 'Đêm qua bác có sốt cao không?',
+        answer: 'Sốt hầm hập cả đêm thầy ạ, người nóng như hòn than!',
+        clueTag: 'Bệnh nhân kể: sốt hầm hập, nóng như than',
+        unreliable: {
+          betrayedBy: ['Chưa hóa Nhiệt', 'không sác'],
+          note: 'Ông Ba Đò thấy người hâm hấp nên kể thành sốt cao. Đầu lưỡi chưa đỏ, mạch Phù Khẩn không sác: vẫn là Hàn bó ở Biểu, sợ lạnh mới là chính.'
+        }
+      }
     ],
     maxInquiries: 4,
     initialVector: { exteriorInterior: -65, coldHeat: -86, deficiencyExcess: 64 },
@@ -204,7 +215,18 @@ export const STORY_CASES: PatientCase[] = [
       { id: 'q3', topic: 'Hàn - Nhiệt', question: 'Người có sốt hay sợ lạnh gì không?', answer: 'Không sốt, không nhức đầu, chỉ lạnh ngang bụng và tay chân hơi lạnh.', clueTag: 'Lý chứng (không Biểu)' },
       { id: 'q4', topic: 'Đại tiện', question: 'Đi tiêu thế nào?', answer: 'Đi phân lỏng nát 3 lần từ sáng, mùi tanh lạnh.', clueTag: 'Tỳ Vị hàn thấp' },
       { id: 'q5', topic: 'Khát', question: 'Có khát nước không?', answer: 'Không khát, miệng nhạt thếch.', clueTag: 'Hàn chứng' },
-      { id: 'q6', topic: 'Tiểu tiện', question: 'Nước tiểu ra sao?', answer: 'Trong dài bình thường.', clueTag: 'Hàn chứng' }
+      { id: 'q6', topic: 'Tiểu tiện', question: 'Nước tiểu ra sao?', answer: 'Trong dài bình thường.', clueTag: 'Hàn chứng' },
+      {
+        id: 'q7',
+        topic: 'Cảm gió',
+        question: 'Anh có trúng gió, cảm mạo gì không?',
+        answer: 'Chắc tôi trúng gió rồi thầy, người hơi ớn ớn, đầu nặng trĩu.',
+        clueTag: 'Bệnh nhân kể: trúng gió, cảm mạo',
+        unreliable: {
+          betrayedBy: ['Bệnh không ở Biểu', 'Không ngoại cảm biểu nhiệt'],
+          note: 'Anh Tư tưởng mình trúng gió. Mạch ấn nhẹ mờ, ấn sâu mới căng trơn; đầu lưỡi không có dấu ngoại cảm: bệnh ở Lý do ăn đồ sống lạnh, không phải cảm ngoài Biểu.'
+        }
+      }
     ],
     maxInquiries: 4,
     initialVector: { exteriorInterior: 24, coldHeat: -76, deficiencyExcess: 48 },
@@ -276,7 +298,18 @@ export const STORY_CASES: PatientCase[] = [
       { id: 'q3', topic: 'Tinh thần & Sức lực', question: 'Người có hay mệt hay ra mồ hôi trộm ban ngày không?', answer: 'Làm chút việc đã thở dốc, sáng dậy hay vã mồ hôi lạnh.', clueTag: 'Khí hư' },
       { id: 'q4', topic: 'Nhiệt độ tứ chi', question: 'Tay chân thế nào?', answer: 'Bốn mùa tay chân đều lạnh ngắt.', clueTag: 'Dương hư' },
       { id: 'q5', topic: 'Giấc ngủ', question: 'Đêm ngủ có mộng mị nhiều không?', answer: 'Ngủ chập chờn vì hay lạnh bụng lúc gần sáng.', clueTag: 'Tỳ Thận dương kém' },
-      { id: 'q6', topic: 'Khát', question: 'Có khát nước không?', answer: 'Không khát, chỉ nhấp ngụm trà ấm.', clueTag: 'Hàn chứng' }
+      { id: 'q6', topic: 'Khát', question: 'Có khát nước không?', answer: 'Không khát, chỉ nhấp ngụm trà ấm.', clueTag: 'Hàn chứng' },
+      {
+        id: 'q7',
+        topic: 'Bụng đầy',
+        question: 'Bụng có đầy cứng, ấn vào thấy đau không?',
+        answer: 'Đầy cứng như đá thầy ơi, ấn vào là đau thót!',
+        clueTag: 'Bệnh nhân kể: bụng đầy cứng, ấn đau',
+        unreliable: {
+          betrayedBy: ['Lý - Hư - Hàn', 'Tỳ Vị hư hàn'],
+          note: 'Bà Năm kể quá lên cho thầy chịu khám kỹ. Mạch Trầm Nhược Trì, lưỡi nhợt: là Hư Hàn; bụng hư thì ấn vào lại dễ chịu, không phải đầy cứng của Thực.'
+        }
+      }
     ],
     maxInquiries: 4,
     initialVector: { exteriorInterior: 78, coldHeat: -76, deficiencyExcess: -78 },
@@ -346,7 +379,18 @@ export const STORY_CASES: PatientCase[] = [
       { id: 'q3', topic: 'Tiêu hóa', question: 'Ăn uống có chướng bụng ợ hơi không?', answer: 'Ăn không ngon, hay ợ hơi và đầy tức thượng vị.', clueTag: 'Mộc vượng khắc Thổ (Can phạm Vị)' },
       { id: 'q4', topic: 'Đại tiểu tiện', question: 'Tiểu tiện và đại tiện thế nào?', answer: 'Nước tiểu vàng sậm, đại tiện hơi táo.', clueTag: 'Lý nhiệt' },
       { id: 'q5', topic: 'Mắt & Đầu', question: 'Đầu mắt có khó chịu gì không?', answer: 'Đau nhức hai bên thái dương, mắt hơi cay đỏ.', clueTag: 'Can Đởm kinh nhiệt' },
-      { id: 'q6', topic: 'Hàn - Nhiệt', question: 'Có sợ lạnh hay ớn rét ngoài da không?', answer: 'Không sợ lạnh, chỉ thấy người nóng nực bứt rứt.', clueTag: 'Không có Biểu Hàn' }
+      { id: 'q6', topic: 'Hàn - Nhiệt', question: 'Có sợ lạnh hay ớn rét ngoài da không?', answer: 'Không sợ lạnh, chỉ thấy người nóng nực bứt rứt.', clueTag: 'Không có Biểu Hàn' },
+      {
+        id: 'q7',
+        topic: 'Sức khỏe',
+        question: 'Cậu thấy sức khỏe chung ra sao?',
+        answer: 'Em suy nhược lắm thầy, học nhiều chắc thiếu khí huyết, xin thầy cho thang thuốc bổ.',
+        clueTag: 'Bệnh nhân kể: suy nhược, thiếu khí huyết',
+        unreliable: {
+          betrayedBy: ['Lý - Nhiệt - Thực', 'Can uất hóa hỏa'],
+          note: 'Cậu Minh muốn được thuốc bổ để ôn thi nên kể mình suy nhược. Mạch Huyền Sác bật tay, rìa lưỡi đỏ: là Can uất hóa hỏa, Thực chứng; bổ vào chỉ càng uất.'
+        }
+      }
     ],
     maxInquiries: 4,
     initialVector: { exteriorInterior: 56, coldHeat: 76, deficiencyExcess: 42 },
@@ -580,7 +624,18 @@ export const STORY_CASES: PatientCase[] = [
       { id: 'q3', topic: 'Sinh hoạt', question: 'Ngủ dậy có bị sái cổ hay do gió sớm?', answer: 'Lúc mới dậy bình thường, ra đầu ngõ trúng gió lạnh mới cứng đơ.', clueTag: 'Ngoại phong hàn' },
       { id: 'q4', topic: 'Hàn - Nhiệt', question: 'Có sốt nóng hay khát nước không?', answer: 'Chỉ hơi gai lạnh, không sốt, không khát.', clueTag: 'Hàn chứng' },
       { id: 'q5', topic: 'Tiêu hóa', question: 'Ăn ngủ bình thường chứ?', answer: 'Ăn bình thường, đêm ngủ khó trở mình vì đau vai.', clueTag: 'Không tổn thương tạng sâu' },
-      { id: 'q6', topic: 'Thai sản / Bệnh nền', question: 'Có bệnh nền huyết áp hay đang dùng thuốc gì không?', answer: 'Không có bệnh nền gì thầy ạ.', clueTag: 'An toàn thông kinh lạc' }
+      { id: 'q6', topic: 'Thai sản / Bệnh nền', question: 'Có bệnh nền huyết áp hay đang dùng thuốc gì không?', answer: 'Không có bệnh nền gì thầy ạ.', clueTag: 'An toàn thông kinh lạc' },
+      {
+        id: 'q7',
+        topic: 'Bệnh cũ',
+        question: 'Cơn đau này có từ lâu chưa?',
+        answer: 'Đau mấy năm nay rồi thầy ạ, già rồi xương cốt yếu.',
+        clueTag: 'Bệnh nhân kể: đau lâu năm, xương cốt yếu',
+        unreliable: {
+          betrayedBy: ['biểu tầng', 'Thực chứng kinh lạc'],
+          note: 'Bác Tư đổ cho tuổi già, nhưng cơn đau này mới phát sáng nay sau gió lạnh. Mạch Phù Khẩn, ấn sâu có lực: phong hàn mới ở kinh lạc biểu, là Thực, chưa phải hư lâu năm.'
+        }
+      }
     ],
     maxInquiries: 4,
     initialVector: { exteriorInterior: -64, coldHeat: -76, deficiencyExcess: 66 },
@@ -651,7 +706,18 @@ export const STORY_CASES: PatientCase[] = [
       { id: 'q3', topic: 'Giấc ngủ & Đầu', question: 'Đầu đau chỗ nào và đêm ngủ ra sao?', answer: 'Căng nhức giữa trán và khó chợp mắt, hay giật mình.', clueTag: 'An thần bằng Ấn Đường / Lạc tiên nhẹ' },
       { id: 'q4', topic: 'Hàn - Nhiệt', question: 'Có sốt hay ớn lạnh nhiều không?', answer: 'Không sốt, không lạnh bụng.', clueTag: 'Ôn bình hòa trung' },
       { id: 'q5', topic: 'Đại tiểu tiện', question: 'Ăn uống đại tiểu tiện thế nào?', answer: 'Đi tiêu bình thường, tiểu hơi vàng nhẹ.', clueTag: 'Không táo nặng' },
-      { id: 'q6', topic: 'Mong muốn trị liệu', question: 'Chị có ngại uống thuốc đắng hay muốn phối thêm bấm huyệt dịu nhẹ?', answer: 'Tôi sợ uống thuốc đắng mạnh, mong thầy kê thang thật lành tính và bấm huyệt an toàn cho em bé.', clueTag: 'Ưu tiên vị an thai (Tía tô) & huyệt Nội Quan, Ấn Đường' }
+      { id: 'q6', topic: 'Mong muốn trị liệu', question: 'Chị có ngại uống thuốc đắng hay muốn phối thêm bấm huyệt dịu nhẹ?', answer: 'Tôi sợ uống thuốc đắng mạnh, mong thầy kê thang thật lành tính và bấm huyệt an toàn cho em bé.', clueTag: 'Ưu tiên vị an thai (Tía tô) & huyệt Nội Quan, Ấn Đường' },
+      {
+        id: 'q7',
+        topic: 'Cảm mạo',
+        question: 'Chị có bị cảm gió, ớn lạnh sốt ngoài da không?',
+        answer: 'Chắc tôi trúng gió độc rồi thầy ạ, cứ đau trán là biết cảm. Thầy cho tôi xông giải cảm cho ra mồ hôi.',
+        clueTag: 'Bệnh nhân kể: trúng gió, muốn xông giải cảm',
+        unreliable: {
+          betrayedBy: ['Không phải ngoại cảm nặng'],
+          note: 'Chị Huệ đổ cho trúng gió vì đau trán. Mạch ấn nhẹ vừa phải, không Phù: không phải ngoại cảm; đau trán do Vị khí nghịch lên. Thai phụ càng không nên xông phát hãn cho ra mồ hôi nhiều.'
+        }
+      }
     ],
     maxInquiries: 4,
     initialVector: { exteriorInterior: 42, coldHeat: -15, deficiencyExcess: -35 },
@@ -721,7 +787,18 @@ export const STORY_CASES: PatientCase[] = [
       { id: 'q3', topic: 'Tai & Tứ chi', question: 'Tai có ù và chân tay thế nào?', answer: 'Tai hay ù nhỏ như tiếng ve, hai bàn chân từ đầu gối trở xuống lạnh như đá.', clueTag: 'Thận khai khiếu ra tai' },
       { id: 'q4', topic: 'Hàn - Nhiệt', question: 'Có sốt nóng hay khát nước không?', answer: 'Không sốt, không khát, sợ gió lạnh.', clueTag: 'Thuần Hàn' },
       { id: 'q5', topic: 'Ăn uống', question: 'Sức ăn ra sao?', answer: 'Ăn uống trung bình, buổi sáng hay sôi bụng nhẹ.', clueTag: 'Thận dương hư liên lụy Tỳ' },
-      { id: 'q6', topic: 'Tiền sử', question: 'Bác có bệnh lý chảy máu hay mang thai gì không?', answer: 'Tôi đàn ông khỏe mạnh, chỉ đau xương khớp và lạnh lưng lâu năm thôi.', clueTag: 'An toàn dùng Cỏ xước, Quế chi, Thận Du' }
+      { id: 'q6', topic: 'Tiền sử', question: 'Bác có bệnh lý chảy máu hay mang thai gì không?', answer: 'Tôi đàn ông khỏe mạnh, chỉ đau xương khớp và lạnh lưng lâu năm thôi.', clueTag: 'An toàn dùng Cỏ xước, Quế chi, Thận Du' },
+      {
+        id: 'q7',
+        topic: 'Sức lực',
+        question: 'Sức khỏe chung của bác thế nào?',
+        answer: 'Tôi khỏe như vâm, vẫn gùi măng cả tạ, chỉ đau khớp thôi thầy.',
+        clueTag: 'Bệnh nhân kể: khỏe như vâm',
+        unreliable: {
+          betrayedBy: ['Thận Dương hư', 'Thận dương hư kiêm hàn thấp'],
+          note: 'Bác Năm sĩ diện nhận mình khỏe. Bộ Xích ấn sâu rất yếu và chậm, gốc lưỡi báo Thận dương hư: phải ôn bổ Thận dương, không chỉ trừ phong thấp.'
+        }
+      }
     ],
     maxInquiries: 4,
     initialVector: { exteriorInterior: 88, coldHeat: -86, deficiencyExcess: -58 },
