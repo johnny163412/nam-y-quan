@@ -587,7 +587,7 @@ export const TangThuCac: React.FC<TangThuCacProps> = ({
                         type="button"
                         className="btn-secondary"
                         style={{ alignSelf: 'flex-start' }}
-                        onClick={() => downloadCustomFormulaCardPng(f, lines, giaTruyen)}
+                        onClick={() => void downloadCustomFormulaCardPng(f, lines, giaTruyen)}
                       >
                         Xuất thẻ phương (PNG)
                       </button>

@@ -236,7 +236,11 @@ export async function downloadOutcomeCertificatePng(
 }
 
 /** A 1080x1350 card for a self-made formula; `herbLines` are already worded ("Quân dược: Tía tô · 4 tiền · Sao vàng"). */
-export function downloadCustomFormulaCardPng(formula: CustomFormula, herbLines: string[], giaTruyen: boolean): void {
+export async function downloadCustomFormulaCardPng(
+  formula: CustomFormula,
+  herbLines: string[],
+  giaTruyen: boolean
+): Promise<void> {
   if (typeof document === 'undefined') return;
   const canvas = document.createElement('canvas');
   canvas.width = 1080;
@@ -251,19 +255,47 @@ export function downloadCustomFormulaCardPng(formula: CustomFormula, herbLines: 
   ctx.font = 'italic 28px Georgia, "Times New Roman", serif';
   ctx.fillText(`Đã chữa khỏi ${formula.cures} bệnh nhân tại Tuệ Tâm Đường`, 540, 350);
 
+  const boxY = 405;
+  const boxH = 80 + herbLines.length * 70;
   ctx.textAlign = 'left';
   ctx.fillStyle = 'rgba(255, 250, 238, 0.78)';
-  ctx.fillRect(105, 405, 870, 80 + herbLines.length * 70);
+  ctx.fillRect(105, boxY, 870, boxH);
   ctx.strokeStyle = '#9C6B30';
   ctx.lineWidth = 2;
-  ctx.strokeRect(105, 405, 870, 80 + herbLines.length * 70);
+  ctx.strokeRect(105, boxY, 870, boxH);
 
   ctx.fillStyle = '#7C4D21';
   ctx.font = '700 23px Georgia, "Times New Roman", serif';
-  ctx.fillText('QUÂN · THẦN · TÁ · SỨ', 135, 450);
+  ctx.fillText('QUÂN · THẦN · TÁ · SỨ', 135, boxY + 45);
   ctx.fillStyle = '#2B1A0D';
   ctx.font = '700 30px Georgia, "Times New Roman", serif';
-  herbLines.forEach((l, i) => ctx.fillText(l, 135, 510 + i * 70));
+  herbLines.forEach((l, i) => ctx.fillText(l, 135, boxY + 105 + i * 70));
+
+  // Hand-painted ink-and-watercolor apothecary still-life filling the lower parchment seamlessly
+  const art = new Image();
+  art.src = './art/scenes/formula-scroll-art.webp';
+  const loaded = await art.decode().then(() => true, () => false);
+  if (loaded && art.naturalWidth > 0 && art.naturalHeight > 0) {
+    const availTop = Math.max(760, boxY + boxH + 14);
+    const availBottom = 1185;
+    const maxH = Math.max(180, availBottom - availTop);
+    const maxW = 880;
+    const srcX = art.naturalWidth * 0.04;
+    const srcY = art.naturalHeight * 0.08;
+    const srcW = art.naturalWidth * 0.92;
+    const srcH = art.naturalHeight * 0.84;
+    const scale = Math.min(maxW / srcW, maxH / srcH);
+    const drawW = srcW * scale;
+    const drawH = srcH * scale;
+    const drawX = (1080 - drawW) / 2;
+    const drawY = availTop + (maxH - drawH) / 2;
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.globalAlpha = 0.95;
+    ctx.drawImage(art, srcX, srcY, srcW, srcH, drawX, drawY, drawW, drawH);
+    ctx.restore();
+  }
 
   triggerCanvasDownload(canvas, `nam-y-quan-phuong-${formula.id}.png`);
 }
