@@ -1,4 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { mentorDemo } from '../engine/mentorDemo';
+import { PatientCase } from '../types/tcm';
 import { AntiqueIcon } from './svg/AntiqueIcons';
 
 interface FirstCaseGuideBarProps {
@@ -9,6 +11,9 @@ interface FirstCaseGuideBarProps {
   selectedAcupointCount: number;
   onGoRoom: (room: 0 | 1 | 2 | 3) => void;
   onDismiss: () => void;
+  /** Set only on the first case: the master can demonstrate each step on it. */
+  mentorCase?: PatientCase;
+  onDemoAsk?: (inquiryId: string) => void;
 }
 
 export const FirstCaseGuideBar: React.FC<FirstCaseGuideBarProps> = ({
@@ -18,8 +23,11 @@ export const FirstCaseGuideBar: React.FC<FirstCaseGuideBarProps> = ({
   hasPaoZhi,
   selectedAcupointCount,
   onGoRoom,
-  onDismiss
+  onDismiss,
+  mentorCase,
+  onDemoAsk
 }) => {
+  const [demoStep, setDemoStep] = useState<number | null>(null);
   const step1Done = clueCount >= 3;
   const step2Done = assignedHerbCount >= 2;
   const step3Done = activeRoom === 2 || selectedAcupointCount >= 1;
@@ -66,6 +74,14 @@ export const FirstCaseGuideBar: React.FC<FirstCaseGuideBarProps> = ({
   ];
 
   const activeTip = steps.find((s) => s.num === currentStep) ?? steps[0];
+  const demo = mentorCase && demoStep === currentStep ? mentorDemo(mentorCase, currentStep) : null;
+  const showDemo = () => {
+    if (!mentorCase) return;
+    setDemoStep(currentStep);
+    onGoRoom(activeTip.room);
+    const askId = mentorDemo(mentorCase, currentStep).askId;
+    if (askId) onDemoAsk?.(askId);
+  };
 
   return (
     <div className="onboarding-guide-bar" role="region" aria-label="Hướng dẫn Ca Khai Trương 4 bước">
@@ -99,7 +115,17 @@ export const FirstCaseGuideBar: React.FC<FirstCaseGuideBarProps> = ({
       </div>
       <div className="onboarding-tip-line">
         <strong>Bước {currentStep}/4:</strong> {activeTip.hint}
+        {mentorCase && demoStep !== currentStep && (
+          <button type="button" className="onboarding-demo-btn" onClick={showDemo}>
+            Thầy làm mẫu
+          </button>
+        )}
       </div>
+      {demo && (
+        <p className="onboarding-mentor-say" role="status">
+          <strong>Thầy:</strong> {demo.say}
+        </p>
+      )}
     </div>
   );
 };

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { CRISIS_CASES } from '../../data/crisisCases';
+import { STORY_CASES } from '../../data/cases';
 import { HERB_MAP } from '../../data/herbs';
-import { applyCrisisRules, buildTeacherReview, evaluateReferral, nextCrisisCase } from '../crisis';
+import { applyCrisisRules, buildTeacherReview, caughtContradictions, evaluateReferral, nextCrisisCase } from '../crisis';
 import { evaluateCaseSubmission } from '../tcmEngine';
 
 const referral = CRISIS_CASES.filter((c) => c.crisis?.referral);
@@ -66,5 +67,35 @@ describe('Thầy chấm bài (diagnostic chain review)', () => {
   it('shows no herb row for a must-refer case', () => {
     const c = referral[0];
     expect(buildTeacherReview(c, [], c.targetDiagnosis, { quan: null, than: null, ta: null, su: null }).herbs).toEqual([]);
+  });
+});
+
+describe('Lời kể sai (patients who misreport)', () => {
+  const lan = STORY_CASES.find((c) => c.id === 'c1-phong-nhiet')!;
+  const lie = lan.inquiries.find((q) => q.unreliable)!;
+  const tipClue = 'Đầu lưỡi (Tâm - Phế): Phế nhiệt rõ rệt'; // what the mirror writes for the tongue tip
+
+  it('every lie is betrayed by a real finding of its own case', () => {
+    for (const c of STORY_CASES) {
+      for (const q of c.inquiries.filter((x) => x.unreliable)) {
+        const findings = [
+          ...c.tongue.zones.map((z) => `${z.label}: ${z.clueTag}`),
+          `Phù thủ: ${c.pulse.phuFinding}`,
+          `Trầm thủ: ${c.pulse.tramFinding}`
+        ];
+        expect(caughtContradictions(c, [q.clueTag, ...findings]).map((x) => x.id), c.id).toContain(q.id);
+      }
+    }
+  });
+
+  it('a claim stands until a finding contradicts it, and the teacher says which happened', () => {
+    expect(caughtContradictions(lan, [lie.clueTag])).toEqual([]);
+    expect(caughtContradictions(lan, [lie.clueTag, tipClue])).toEqual([lie]);
+
+    const empty = { quan: null, than: null, ta: null, su: null };
+    const believed = buildTeacherReview(lan, [lie.clueTag], lan.targetDiagnosis, empty).clues.find((x) => x.tag === lie.clueTag);
+    expect(believed?.unreliable).toEqual({ note: lie.unreliable!.note, caught: false });
+    const caught = buildTeacherReview(lan, [lie.clueTag, tipClue], lan.targetDiagnosis, empty).clues.find((x) => x.tag === lie.clueTag);
+    expect(caught?.unreliable?.caught).toBe(true);
   });
 });

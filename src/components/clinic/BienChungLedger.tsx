@@ -8,12 +8,14 @@ interface BienChungLedgerProps {
   diagnosis: DiagnosisChoice;
   pickedAxes: (keyof DiagnosisChoice)[];
   clues: string[];
+  /** Notes where the patient's own words were contradicted by an objective finding. */
+  doubtedClues: string[];
   bienChung: BienChungRecord;
   ledgerFx: 'sealed' | 'rejected' | null;
   onSeal: () => void;
 }
 
-export const BienChungLedger: React.FC<BienChungLedgerProps> = ({ diagnosis, pickedAxes, clues, bienChung, ledgerFx, onSeal }) => {
+export const BienChungLedger: React.FC<BienChungLedgerProps> = ({ diagnosis, pickedAxes, clues, doubtedClues, bienChung, ledgerFx, onSeal }) => {
   const inkLeft = BIEN_CHUNG_MAX_ATTEMPTS - bienChung.failedAttempts;
   const ready = clues.length >= BIEN_CHUNG_MIN_CLUES && pickedAxes.length === 4;
   const axisText = (axis: keyof DiagnosisChoice, text: string) => (pickedAxes.includes(axis) ? text : '?');
@@ -43,8 +45,9 @@ export const BienChungLedger: React.FC<BienChungLedgerProps> = ({ diagnosis, pic
           </p>
           <div className="clue-list">
             {clues.map((c, i) => (
-              <span key={i} className="clue-chip">
+              <span key={i} className={`clue-chip ${doubtedClues.includes(c) ? 'is-doubted' : ''}`}>
                 <GlossaryText text={c} />
+                {doubtedClues.includes(c) && <em className="clue-doubt-tag">mâu thuẫn</em>}
               </span>
             ))}
           </div>

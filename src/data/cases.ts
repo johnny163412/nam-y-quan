@@ -123,7 +123,18 @@ export const STORY_CASES: PatientCase[] = [
       { id: 'q3', topic: 'Họng & Đờm', question: 'Họng và đờm thế nào?', answer: 'Nuốt nước bọt cũng đau rát họng, khạc đờm đặc hơi vàng.', clueTag: 'Phế nhiệt' },
       { id: 'q4', topic: 'Mồ hôi', question: 'Người có ra mồ hôi không?', answer: 'Có rịn mồ hôi nhẹ nhưng sốt vẫn chưa lui.', clueTag: 'Hữu hãn -> Phong Nhiệt' },
       { id: 'q5', topic: 'Tiểu tiện', question: 'Nước tiểu màu gì?', answer: 'Hơi vàng sậm hơn mọi ngày.', clueTag: 'Nhiệt chứng' },
-      { id: 'q6', topic: 'Tiêu hóa', question: 'Bụng dạ có lạnh đau hay tiêu chảy không?', answer: 'Bụng êm, chỉ hơi táo nhẹ.', clueTag: 'Không có Tỳ hư hàn' }
+      { id: 'q6', topic: 'Tiêu hóa', question: 'Bụng dạ có lạnh đau hay tiêu chảy không?', answer: 'Bụng êm, chỉ hơi táo nhẹ.', clueTag: 'Không có Tỳ hư hàn' },
+      {
+        id: 'q7',
+        topic: 'Ớn lạnh',
+        question: 'Cô có rét run, phải trùm chăn không?',
+        answer: 'Rét run cầm cập thầy ạ! Em quấn hai cái khăn len mà vẫn lạnh thấu xương.',
+        clueTag: 'Bệnh nhân kể: rét run cầm cập',
+        unreliable: {
+          betrayedBy: ['Phế nhiệt rõ rệt', 'Phù Sác'],
+          note: 'Cô Lan kể quá lên vì đang sốt nên thấy gai gai. Đầu lưỡi đỏ rực có gai và mạch Phù Sác vẫn là Nhiệt; ố hàn nhẹ thoáng qua không đổi được Nhiệt thành Hàn.'
+        }
+      }
     ],
     maxInquiries: 4,
     initialVector: { exteriorInterior: -82, coldHeat: 88, deficiencyExcess: 72 },
@@ -405,7 +416,18 @@ export const STORY_CASES: PatientCase[] = [
       { id: 'q3', topic: 'Hàn - Nhiệt', question: 'Người có nóng bừng lòng bàn tay chân hay khát nước nhiều không?', answer: 'Không nóng bứt rứt, không lở miệng, chỉ hơi ớn lạnh khi trời trở gió.', clueTag: 'Thiên Hư bình/hơi hàn, loại trừ Tâm hỏa thực' },
       { id: 'q4', topic: 'Đầu mắt', question: 'Khi đứng lên ngồi xuống có chóng mặt hoa mắt?', answer: 'Có ạ, hay tối sầm mắt thoáng qua và quên trước quên sau.', clueTag: 'Huyết hư không vinh dưỡng lên đầu' },
       { id: 'q5', topic: 'Kinh nguyệt', question: 'Sắc kinh và lượng kinh dạo này sao?', answer: 'Kinh ít hơn trước và màu hơi nhạt.', clueTag: 'Tỳ bất thống huyết / Huyết hư' },
-      { id: 'q6', topic: 'Mồ hôi', question: 'Ban ngày có hay tự vã mồ hôi khi làm việc nhẹ?', answer: 'Có rịn mồ hôi nhẹ khi leo cầu thang.', clueTag: 'Khí hư' }
+      { id: 'q6', topic: 'Mồ hôi', question: 'Ban ngày có hay tự vã mồ hôi khi làm việc nhẹ?', answer: 'Có rịn mồ hôi nhẹ khi leo cầu thang.', clueTag: 'Khí hư' },
+      {
+        id: 'q7',
+        topic: 'Nóng trong',
+        question: 'Trong người có nóng ruột, bứt rứt không?',
+        answer: 'Nóng gan lắm thầy ơi! Bà hàng xóm bảo em bị nóng gan nên mới mất ngủ, đêm nằm bứt rứt cả người.',
+        clueTag: 'Bệnh nhân kể: nóng gan, bứt rứt',
+        unreliable: {
+          betrayedBy: ['không phải Tâm hỏa', 'Khí huyết lưỡng hư'],
+          note: 'Cô Ba Lụa tự đoán "nóng gan" theo lời hàng xóm. Đầu lưỡi nhợt và mạch Tế Nhược cho thấy bứt rứt do huyết hư không dưỡng Thần, không phải thực hỏa.'
+        }
+      }
     ],
     maxInquiries: 4,
     initialVector: { exteriorInterior: 78, coldHeat: -16, deficiencyExcess: -76 },
@@ -475,7 +497,18 @@ export const STORY_CASES: PatientCase[] = [
       { id: 'q3', topic: 'Tiểu tiện', question: 'Đi tiểu có rát hay vàng đậm?', answer: 'Nước tiểu đỏ vàng sậm và hơi nóng rát.', clueTag: 'Tâm di nhiệt sang Tiểu trường' },
       { id: 'q4', topic: 'Bụng & Đại tiện', question: 'Bụng có lạnh hay đi lỏng không?', answer: 'Không lạnh, chỉ hơi táo bón mấy hôm nay.', clueTag: 'Không có Tỳ hư hàn -> An toàn dùng vị hàn' },
       { id: 'q5', topic: 'Hàn - Nhiệt', question: 'Có sợ gió rét không?', answer: 'Chỉ thấy nóng bức thôi, chẳng sợ lạnh chút nào.', clueTag: 'Lý Nhiệt thuần' },
-      { id: 'q6', topic: 'Ăn uống', question: 'Gần đây hay ăn uống gì?', answer: 'Đêm nào xong việc cũng uống rượu thuốc nóng với đồ nướng cay.', clueTag: 'Tích nhiệt sinh Tâm hỏa' }
+      { id: 'q6', topic: 'Ăn uống', question: 'Gần đây hay ăn uống gì?', answer: 'Đêm nào xong việc cũng uống rượu thuốc nóng với đồ nướng cay.', clueTag: 'Tích nhiệt sinh Tâm hỏa' },
+      {
+        id: 'q7',
+        topic: 'Sức lực',
+        question: 'Dạo này người có mệt, đuối sức không?',
+        answer: 'Mệt rã rời thầy ạ, chân tay bủn rủn, quai búa chẳng nổi mấy nhát.',
+        clueTag: 'Bệnh nhân kể: mệt rã rời, đuối sức',
+        unreliable: {
+          betrayedBy: ['Thực nhiệt ở Lý', 'Thực nhiệt'],
+          note: 'Ông Hai mệt vì thức trắng nhiều đêm, không phải vì chính khí suy. Mạch Hồng Sác ấn sâu vẫn rất mạnh, rêu vàng khô: vẫn là Thực, đừng vội bổ.'
+        }
+      }
     ],
     maxInquiries: 4,
     initialVector: { exteriorInterior: 64, coldHeat: 88, deficiencyExcess: 28 },

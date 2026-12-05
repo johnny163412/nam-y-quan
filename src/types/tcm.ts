@@ -127,6 +127,8 @@ export interface InquiryQuestion {
   question: string;
   answer: string;
   clueTag: string;
+  /** The patient misreports here: the claim stands in the notes until a finding containing one of `betrayedBy` contradicts it. */
+  unreliable?: { betrayedBy: string[]; note: string };
 }
 
 export interface DiagnosisChoice {

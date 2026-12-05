@@ -154,11 +154,23 @@ export const OutcomeScrollModal: React.FC<OutcomeScrollModalProps> = ({
                 <div className="teacher-review-col">
                   <h4>Manh mối vấn chẩn</h4>
                   <ul>
-                    {review.clues.map((c) => (
-                      <li key={c.tag} className={`${c.found ? 'is-ok' : 'is-missed'} ${c.redFlag ? 'is-red-flag' : ''}`}>
-                        {c.found ? '●' : '○'} {c.tag}
-                      </li>
-                    ))}
+                    {/* a lie never asked about is no miss; one heard is right only if a finding contradicted it */}
+                    {review.clues
+                      .filter((c) => !c.unreliable || c.found)
+                      .map((c) => {
+                        const ok = c.unreliable ? c.unreliable.caught : c.found;
+                        return (
+                          <li key={c.tag} className={`${ok ? 'is-ok' : 'is-missed'} ${c.redFlag ? 'is-red-flag' : ''}`}>
+                            {c.found ? '●' : '○'} {c.tag}
+                            {c.unreliable && (
+                              <span className="teacher-review-lie">
+                                {' '}
+                                — lời kể sai{c.unreliable.caught ? ', đã đối chiếu' : ', chưa đối chiếu'}: {c.unreliable.note}
+                              </span>
+                            )}
+                          </li>
+                        );
+                      })}
                   </ul>
                 </div>
                 <div className="teacher-review-col">

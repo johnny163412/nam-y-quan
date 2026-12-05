@@ -7300,3 +7300,50 @@ button {
     padding: 0 8px;
   }
 }
+
+/* Lời kể sai: a note the patient's own body contradicted */
+.clue-chip.is-doubted {
+  text-decoration: line-through;
+  text-decoration-color: var(--cinnabar);
+  border-color: var(--cinnabar);
+}
+.clue-doubt-tag {
+  margin-left: 4px;
+  font-style: normal;
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--cinnabar);
+  text-decoration: none;
+  display: inline-block;
+}
+.teacher-review-lie {
+  color: #6b4a26;
+  font-size: 0.78rem;
+}
+
+/* Thầy làm mẫu on the first case */
+.onboarding-demo-btn {
+  margin-left: 8px;
+  padding: 3px 10px;
+  border: 1px solid var(--cinnabar);
+  border-radius: 999px;
+  background: var(--cinnabar-soft);
+  color: var(--cinnabar);
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.onboarding-mentor-say {
+  margin: 6px 0 0;
+  padding: 6px 10px;
+  border-left: 3px solid var(--cinnabar);
+  background: rgba(246, 232, 200, 0.7);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: #3d2817;
+  /* keep the patient's words visible on phones */
+  max-height: 6.2em;
+  overflow-y: auto;
+}

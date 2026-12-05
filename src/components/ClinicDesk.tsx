@@ -5,6 +5,7 @@ import { buildFollowUpCase, dueFollowUps } from '../engine/followUp';
 import { buildDailyCase, dailyKey } from '../engine/dailyCase';
 import { buildTeacherReview, nextCrisisCase } from '../engine/crisis';
 import { CaseLedgerModal } from './CaseLedgerModal';
+import { STORY_CASES } from '../data/cases';
 import { FirstCaseGuideBar } from './FirstCaseGuideBar';
 import { FloatingAtmosphereCanvas } from './FloatingAtmosphereCanvas';
 import { GlossaryText } from './GlossaryText';
@@ -40,9 +41,11 @@ export const ClinicDesk: React.FC<ClinicDeskProps> = (props) => {
     activeRoom,
     activeToolDrawer,
     setActiveToolDrawer,
+    handleAskQuestion,
     askedIds,
     incenseLitCaseId,
     clues,
+    doubtedClues,
     diagnosis,
     openLetter,
     setOpenLetter,
@@ -212,8 +215,9 @@ export const ClinicDesk: React.FC<ClinicDeskProps> = (props) => {
                 </div>
                 <div className="clue-list">
                   {clues.map((c, i) => (
-                    <span key={i} className="clue-chip">
+                    <span key={i} className={`clue-chip ${doubtedClues.includes(c) ? 'is-doubted' : ''}`}>
                       <GlossaryText text={c} />
+                      {doubtedClues.includes(c) && <em className="clue-doubt-tag">mâu thuẫn</em>}
                     </span>
                   ))}
                 </div>
@@ -231,6 +235,13 @@ export const ClinicDesk: React.FC<ClinicDeskProps> = (props) => {
             selectedAcupointCount={selectedAcupoints.length}
             onGoRoom={switchRoom}
             onDismiss={onDismissMentor}
+            mentorCase={selectedCase.id === STORY_CASES[0].id ? selectedCase : undefined}
+            onDemoAsk={(id) => {
+              const q = selectedCase.inquiries.find((x) => x.id === id);
+              if (!q) return;
+              setActiveToolDrawer('van-hoi');
+              handleAskQuestion(q.id, q.clueTag);
+            }}
           />
         )}
       </div>

@@ -77,9 +77,16 @@ const AXIS = {
 } as const;
 
 export interface TeacherReview {
-  clues: { tag: string; found: boolean; redFlag: boolean }[];
+  clues: { tag: string; found: boolean; redFlag: boolean; unreliable?: { note: string; caught: boolean } }[];
   axes: { label: string; expected: string; chosen: string; ok: boolean }[];
   herbs: { role: string; expected: string; chosen: string; ok: boolean }[];
+}
+
+/** Lời kể sai already caught: the patient's claim is in the notes, and so is an objective finding that contradicts it. */
+export function caughtContradictions(c: PatientCase, clues: string[]) {
+  return c.inquiries.filter(
+    (q) => q.unreliable && clues.includes(q.clueTag) && clues.some((x) => q.unreliable!.betrayedBy.some((b) => x.includes(b)))
+  );
 }
 
 /** Thầy chấm bài: the chain clues → Bát Cương → Quân/Thần, showing which links the healer missed. */
@@ -105,11 +112,13 @@ export function buildTeacherReview(
         { role: 'Thần', expected: name(c.keyHerbs.find((h) => h !== c.idealQuanHerb) ?? null), chosen: name(slots.than) }
       ].map((h) => ({ ...h, ok: h.expected === h.chosen }));
 
+  const caught = caughtContradictions(c, clues);
   return {
     clues: c.inquiries.map((q) => ({
       tag: q.clueTag,
       found: clues.includes(q.clueTag),
-      redFlag: q.clueTag.includes(RED_FLAG_TAG)
+      redFlag: q.clueTag.includes(RED_FLAG_TAG),
+      ...(q.unreliable && { unreliable: { note: q.unreliable.note, caught: caught.includes(q) } })
     })),
     axes,
     herbs

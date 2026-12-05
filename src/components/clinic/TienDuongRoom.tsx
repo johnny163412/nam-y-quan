@@ -25,6 +25,7 @@ export const TienDuongRoom: React.FC<{ ctx: ClinicCtx }> = ({ ctx }) => {
     setActiveToolDrawer,
     askedIds,
     clues,
+    doubtedClues,
     inspectedAudio,
     auscultating,
     diagnosis,
@@ -364,6 +365,7 @@ export const TienDuongRoom: React.FC<{ ctx: ClinicCtx }> = ({ ctx }) => {
                     diagnosis={diagnosis}
                     pickedAxes={pickedAxes}
                     clues={clues}
+                    doubtedClues={doubtedClues}
                     bienChung={bienChung}
                     ledgerFx={ledgerFx}
                     onSeal={handleSealBienChung}

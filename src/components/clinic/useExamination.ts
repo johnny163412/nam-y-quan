@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { apothecaryAudio } from '../../engine/audio';
+import { caughtContradictions } from '../../engine/crisis';
 import { BIEN_CHUNG_MAX_ATTEMPTS, BIEN_CHUNG_MIN_CLUES, BienChungRecord, checkBienChung } from '../../engine/tcmEngine';
 import { DiagnosisChoice, PatientCase } from '../../types/tcm';
 import { TabletopTool } from './clinicConstants';
@@ -26,6 +27,20 @@ export function useExamination(selectedCase: PatientCase, yDucPoints: number, pu
   const [pickedAxes, setPickedAxes] = useState<(keyof DiagnosisChoice)[]>([]);
   const inspectorRef = useRef<HTMLElement | null>(null);
 
+  // Lời kể sai: once a finding contradicts what the patient said, mark that note and say so once.
+  const doubtedClues = useMemo(
+    () => caughtContradictions(selectedCase, clues).map((q) => q.clueTag),
+    [selectedCase, clues]
+  );
+  const announcedRef = useRef<string[]>([]);
+  useEffect(() => {
+    const fresh = doubtedClues.filter((t) => !announcedRef.current.includes(t));
+    if (fresh.length === 0) return;
+    announcedRef.current = [...announcedRef.current, ...fresh];
+    pushCallout('Lời kể và thân thể không khớp! Đối chiếu Vọng, Thiết trước khi tin lời bệnh nhân.', 'cinnabar');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [doubtedClues]);
+
   // On phones the drawer stacks below the patient, under the fixed tray — bring it into view when a tool opens.
   useEffect(() => {
     if (!activeToolDrawer || !window.matchMedia('(max-width: 960px)').matches) return;
@@ -40,6 +55,7 @@ export function useExamination(selectedCase: PatientCase, yDucPoints: number, pu
     setBienChung({ sealed: false, failedAttempts: 0 });
     setPickedAxes([]);
     setLedgerFx(null);
+    announcedRef.current = [];
   };
 
   const changeDiagnosis = (next: DiagnosisChoice, axis?: keyof DiagnosisChoice) => {
@@ -146,6 +162,7 @@ export function useExamination(selectedCase: PatientCase, yDucPoints: number, pu
     handleLightDeskIncense,
     bienChungInkLeft,
     bienChungReady,
+    doubtedClues,
     handleSealBienChung
   };
 }
