@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CRISIS_CASES } from '../../data/crisisCases';
-import { STORY_CASES } from '../../data/cases';
+import { caseFromTemplate, PROCEDURAL_TEMPLATES, STORY_CASES } from '../../data/cases';
 import { HERB_MAP } from '../../data/herbs';
 import { applyCrisisRules, buildTeacherReview, caughtContradictions, evaluateReferral, nextCrisisCase } from '../crisis';
 import { evaluateCaseSubmission } from '../tcmEngine';
@@ -85,6 +85,16 @@ describe('Lời kể sai (patients who misreport)', () => {
         ];
         expect(caughtContradictions(c, [q.clueTag, ...findings]).map((x) => x.id), c.id).toContain(q.id);
       }
+    }
+  });
+
+  it('a villager in a random case lies the same way but under their own name', () => {
+    const villager = { name: 'Chú Sáu Vườn', role: 'Người trồng hoa kiểng', age: 44 };
+    for (const t of PROCEDURAL_TEMPLATES) {
+      const story = STORY_CASES.find((c) => c.inquiries === t.inquiries)!;
+      const note = caseFromTemplate(t, villager, 1, 'x').inquiries.find((q) => q.unreliable)!.unreliable!.note;
+      expect(note, t.code).toMatch(/^Chú Sáu Vườn /);
+      expect(note, t.code).not.toContain(story.patientName.split(' ').slice(0, 2).join(' '));
     }
   });
 

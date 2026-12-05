@@ -377,6 +377,9 @@ export interface CustomFormula {
   id: string;
   name: string;
   slots: PrescriptionSlots;
+  /** Sao tẩm per role and the quả cân position per "role:herbId", restored when the formula is reused. */
+  paoZhi?: SlotPaoZhi;
+  weights?: Record<string, number>;
   /** Patients cured with exactly these herbs; at GIA_TRUYEN_CURES the formula becomes gia truyền. */
   cures: number;
 }

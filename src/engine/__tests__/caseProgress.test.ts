@@ -57,4 +57,11 @@ describe('applyCaseResult (saved progress after a stamped case)', () => {
     expect(renamed).toHaveLength(1);
     expect(renamed[0]).toMatchObject({ name: 'Gia truyền họ Lê', cures: GIA_TRUYEN_CURES });
   });
+
+  it('a saved formula keeps its sao tẩm and only the weighings of herbs still in the slots', () => {
+    const slots = { quan: 'tia-to', than: 'kinh-gioi', ta: null, su: null };
+    const [f] = saveCustomFormula([], 'Tía tô sao', slots, { quan: 'sao-vang' } as never, { 'quan:tia-to': 4.5, 'quan:gung': 2, 'than:kinh-gioi': 3 });
+    expect(f.paoZhi).toEqual({ quan: 'sao-vang' });
+    expect(f.weights).toEqual({ 'quan:tia-to': 4.5, 'than:kinh-gioi': 3 });
+  });
 });

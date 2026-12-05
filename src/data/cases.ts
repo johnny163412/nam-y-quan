@@ -969,6 +969,14 @@ export function generateProceduralCase(chapter: 1 | 2 | 3, seed: number): Patien
   return caseFromTemplate(template, persona, chapter, `${template.code}-${seed}`);
 }
 
+/** Lie notes name the story patient the template borrowed its inquiries from; a procedural villager gets their own name. */
+function renamePatient(note: string, template: ProceduralTemplate, name: string): string {
+  const story = STORY_CASES.find((c) => c.inquiries === template.inquiries)?.patientName;
+  if (!story) return note;
+  const short = story.split(' ').slice(0, 2).join(' ');
+  return note.replace(note.includes(story) ? story : short, name);
+}
+
 export function caseFromTemplate(
   template: ProceduralTemplate,
   persona: { name: string; role: string; age: number },
@@ -996,7 +1004,7 @@ export function caseFromTemplate(
         : 'cold-sniffle',
     tongue: template.tongue,
     pulse: template.pulse,
-    inquiries: template.inquiries,
+    inquiries: template.inquiries.map((q) => (q.unreliable ? { ...q, unreliable: { ...q.unreliable, note: renamePatient(q.unreliable.note, template, persona.name) } } : q)),
     maxInquiries: 4,
     initialVector: { ...template.initialVector },
     elementImbalance: { ...template.elementImbalance },

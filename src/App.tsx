@@ -14,7 +14,7 @@ import {
 } from './data/achievements';
 import { apothecaryAudio } from './engine/audio';
 import { computeRank } from './engine/examEngine';
-import { applyCaseResult, CaseMeta, saveCustomFormula } from './engine/caseProgress';
+import { applyCaseResult, CaseMeta, GIA_TRUYEN_CURES, saveCustomFormula } from './engine/caseProgress';
 import { createDefaultProgress, loadProgress, saveProgress } from './engine/storage';
 import { EvaluationResult, PatientCase, UserProgress } from './types/tcm';
 
@@ -34,6 +34,17 @@ export const App: React.FC = () => {
   const unlockedIds = computeUnlockedAchievements(progress);
   const prevUnlockedRef = useRef<Set<string>>(new Set(unlockedIds));
   const toastTimerRef = useRef<number | null>(null);
+  const [toastKicker, setToastKicker] = useState<string | undefined>(undefined);
+  const showToast = (a: HonorSealAchievement, kicker?: string) => {
+    setToastAchievement(a);
+    setToastKicker(kicker);
+    apothecaryAudio.playAchievementSeal();
+    if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => setToastAchievement(null), 5000);
+  };
+  const giaTruyenIds = (p: UserProgress) =>
+    (p.customFormulas ?? []).filter((f) => f.cures >= GIA_TRUYEN_CURES).map((f) => f.id);
+  const prevGiaTruyenRef = useRef<Set<string>>(new Set(giaTruyenIds(progress)));
 
   useEffect(() => {
     apothecaryAudio.setEnabled(progress.soundEnabled);
@@ -51,18 +62,34 @@ export const App: React.FC = () => {
     if (newlyUnlocked.length > 0) {
       newlyUnlocked.forEach((id) => prevUnlockedRef.current.add(id));
       const found = ACHIEVEMENTS.find((a) => a.id === newlyUnlocked[0]) ?? null;
-      if (found) {
-        setToastAchievement(found);
-        apothecaryAudio.playAchievementSeal();
-        if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
-        toastTimerRef.current = window.setTimeout(() => setToastAchievement(null), 5000);
-      }
+      if (found) showToast(found);
       setProgress((prev) => ({
         ...prev,
         unlockedAchievements: unlockedIds
       }));
     }
   }, [unlockedIds.join(',')]);
+
+  // A self-made formula that just reached its 3rd cure becomes gia truyền.
+  useEffect(() => {
+    const fresh = (progress.customFormulas ?? []).find(
+      (f) => f.cures >= GIA_TRUYEN_CURES && !prevGiaTruyenRef.current.has(f.id)
+    );
+    giaTruyenIds(progress).forEach((id) => prevGiaTruyenRef.current.add(id));
+    if (!fresh) return;
+    apothecaryAudio.playSealStamp();
+    showToast(
+      {
+        id: fresh.id,
+        sealText: 'Gia Truyền',
+        title: fresh.name,
+        description: `Đã chữa khỏi ${fresh.cures} bệnh nhân. Phương này nay thành bài thuốc gia truyền của Tuệ Tâm Đường.`,
+        tier: 'jade',
+        check: () => true
+      },
+      'Phương Tự Lập Thành Gia Truyền'
+    );
+  }, [progress.customFormulas]);
 
   const handleCaseEvaluated = (
     patientCase: PatientCase,
@@ -131,6 +158,7 @@ export const App: React.FC = () => {
       )}
       <AchievementToast
         achievement={toastAchievement}
+        kicker={toastKicker}
         onDismiss={() => setToastAchievement(null)}
       />
       <HeaderPlaque
@@ -176,8 +204,8 @@ export const App: React.FC = () => {
           songAnClearedIds={progress.songAnClearedIds ?? []}
           discoveredFormulas={progress.discoveredFormulas ?? []}
           customFormulas={progress.customFormulas ?? []}
-          onSaveCustomFormula={(name, slots) =>
-            setProgress((prev) => ({ ...prev, customFormulas: saveCustomFormula(prev.customFormulas ?? [], name, slots) }))
+          onSaveCustomFormula={(name, slots, paoZhi, weights) =>
+            setProgress((prev) => ({ ...prev, customFormulas: saveCustomFormula(prev.customFormulas ?? [], name, slots, paoZhi, weights) }))
           }
           freshHerbIds={progress.freshHerbIds ?? []}
           gardenGrowth={progress.gardenGrowth ?? {}}
@@ -268,6 +296,7 @@ export const App: React.FC = () => {
                     herbNotes={progress.herbNotes}
                     initialHerbId={codexHerbId}
                     discoveredFormulas={progress.discoveredFormulas ?? []}
+                    customFormulas={progress.customFormulas ?? []}
                     onSaveHerbNote={(herbId, note) =>
                       setProgress((prev) => ({
                         ...prev,

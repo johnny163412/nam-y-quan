@@ -8,7 +8,11 @@ import {
   ELEMENT_SHORT,
   simulateFiveElements
 } from '../engine/tcmEngine';
-import { ElementKey } from '../types/tcm';
+import { GIA_TRUYEN_CURES } from '../engine/caseProgress';
+import { downloadCustomFormulaCardPng } from '../engine/cardExporter';
+import { CustomFormula, ElementKey, RoleSlot } from '../types/tcm';
+import { PAO_ZHI_LABELS } from './CaseLedgerModal';
+import { ROLE_TITLES } from './clinic/clinicConstants';
 import { MeridianBodyMap } from './MeridianBodyMap';
 import { BotanicalSvg } from './svg/BotanicalSvg';
 
@@ -17,6 +21,22 @@ interface TangThuCacProps {
   onSaveHerbNote: (herbId: string, note: string) => void;
   initialHerbId?: string | null;
   discoveredFormulas?: string[];
+  customFormulas?: CustomFormula[];
+}
+
+/** "Quân dược: Tía tô · 4.5 tiền · Sao vàng" per filled slot. */
+function customFormulaLines(f: CustomFormula): string[] {
+  return (['quan', 'than', 'ta', 'su'] as RoleSlot[]).flatMap((role) => {
+    const id = f.slots[role];
+    if (!id) return [];
+    const dose = f.weights?.[`${role}:${id}`];
+    const pz = f.paoZhi?.[role];
+    return [
+      [`${ROLE_TITLES[role]}: ${HERB_MAP[id]?.name ?? id}`, dose != null && `${dose} tiền`, pz && pz !== 'sinh-dung' && PAO_ZHI_LABELS[pz]]
+        .filter(Boolean)
+        .join(' · ')
+    ];
+  });
 }
 
 type CodexBook = 'herbs' | 'meridians' | 'elements' | 'formulas';
@@ -33,7 +53,8 @@ export const TangThuCac: React.FC<TangThuCacProps> = ({
   herbNotes,
   onSaveHerbNote,
   initialHerbId,
-  discoveredFormulas = []
+  discoveredFormulas = [],
+  customFormulas = []
 }) => {
   const [book, setBook] = useState<CodexBook>('herbs');
   const [search, setSearch] = useState('');
@@ -539,6 +560,43 @@ export const TangThuCac: React.FC<TangThuCacProps> = ({
           <p className="muted-note" style={{ marginTop: 0 }}>
             Tổng hợp 9 cặp Dược Đối và Cổ Phương kinh điển của Nam Y Quán. Khi phối đúng các vị thuốc này lên Cân Tiểu Ly tại Y Quán, ấn vàng cộng hưởng sẽ sáng lên và được ghi vào sổ tay của bạn.
           </p>
+          {customFormulas.length > 0 && (
+            <>
+              <h4 style={{ fontFamily: 'var(--font-serif)', margin: '4px 0 8px' }}>Sổ Phương Tự Lập &amp; Gia Truyền</h4>
+              <div className="codex-grid" style={{ marginBottom: '16px' }}>
+                {customFormulas.map((f) => {
+                  const giaTruyen = f.cures >= GIA_TRUYEN_CURES;
+                  const lines = customFormulaLines(f);
+                  return (
+                    <div key={f.id} className="wood-parchment-panel" style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+                        <strong style={{ fontFamily: 'var(--font-serif)', fontSize: '1.02rem' }}>{f.name}</strong>
+                        <span
+                          className="tag-badge"
+                          style={{ background: giaTruyen ? '#23574C' : '#3A271A', color: '#FFF5E0', whiteSpace: 'nowrap' }}
+                        >
+                          {giaTruyen ? 'Gia truyền' : `Chữa khỏi ${f.cures}/${GIA_TRUYEN_CURES}`}
+                        </span>
+                      </div>
+                      <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '0.84rem' }}>
+                        {lines.map((l) => (
+                          <li key={l}>{l}</li>
+                        ))}
+                      </ul>
+                      <button
+                        type="button"
+                        className="btn-secondary"
+                        style={{ alignSelf: 'flex-start' }}
+                        onClick={() => downloadCustomFormulaCardPng(f, lines, giaTruyen)}
+                      >
+                        Xuất thẻ phương (PNG)
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </>
+          )}
           <div className="codex-grid">
             {CLASSICAL_FORMULAS.map((f) => {
               const unlocked = discoveredFormulas.includes(f.id);

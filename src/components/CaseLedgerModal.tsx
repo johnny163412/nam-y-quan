@@ -9,7 +9,7 @@ interface CaseLedgerModalProps {
   onClose: () => void;
 }
 
-const PAO_ZHI_LABELS: Record<PaoZhiMethod, string> = {
+export const PAO_ZHI_LABELS: Record<PaoZhiMethod, string> = {
   'sinh-dung': 'Để mộc',
   'gia-dap': 'Giã dập',
   'sao-vang': 'Sao vàng',

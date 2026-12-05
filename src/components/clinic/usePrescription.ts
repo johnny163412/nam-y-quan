@@ -123,12 +123,15 @@ export function usePrescription(freshHerbIds: string[], pushCallout: PushCallout
     loadSlots(nextSlots, `Cộng Hưởng Cổ Phương: ${formula.name}`);
   };
 
-  const handleApplyCustom = (formula: CustomFormula) => loadSlots({ ...formula.slots }, `Bốc phương tự lập: ${formula.name}`);
+  const handleApplyCustom = (formula: CustomFormula) => {
+    loadSlots({ ...formula.slots }, `Bốc phương tự lập: ${formula.name}`, formula.paoZhi);
+    if (formula.weights) setWeights((prev) => ({ ...prev, ...formula.weights }));
+  };
 
-  const loadSlots = (nextSlots: PrescriptionSlots, callout: string) => {
+  const loadSlots = (nextSlots: PrescriptionSlots, callout: string, paoZhi: SlotPaoZhi = {}) => {
     setSlots(nextSlots);
     setPacketWrapped(false);
-    setSlotPaoZhi({});
+    setSlotPaoZhi({ ...paoZhi });
     setSelectedSlot('ta');
     apothecaryAudio.playHerbDrop();
     pushCallout(callout, 'gold');

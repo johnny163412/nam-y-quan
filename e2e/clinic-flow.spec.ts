@@ -54,6 +54,36 @@ test('treats case 01 end to end: examine, seal Sổ Biện Chứng, prescribe, s
   expect(p.pendingFollowUps ?? []).toEqual([]);
 });
 
+test('a saved formula is reapplied from Bốc Cổ Phương and turns gia truyền on its 3rd cure', async ({ page }) => {
+  await enterClinic(page);
+  await page.evaluate((k) => {
+    const p = JSON.parse(localStorage.getItem(k) ?? '{}');
+    p.customFormulas = [{ id: 'tu-lap-1', name: 'Giải cảm nhà ta', slots: { quan: 'tia-to', than: 'kinh-gioi', ta: 'sinh-khuong', su: 'cam-thao' }, cures: 2 }];
+    localStorage.setItem(k, JSON.stringify(p));
+  }, STORAGE_KEY);
+  await page.reload();
+  await page.getByText('Vào Y Quán (Im lặng)').click();
+
+  await page.locator('.tabletop-tool-btn', { hasText: 'Thẻ Vấn' }).click();
+  await page.getByRole('button', { name: /Bác thấy sợ lạnh/ }).click();
+  await page.getByRole('button', { name: /Từ sáng tới giờ/ }).click();
+  await page.locator('.tabletop-tool-btn', { hasText: 'Đĩa Bát Quái' }).click();
+  for (const axis of ['Biểu chứng', 'Hàn chứng', 'Thực chứng']) {
+    await page.locator('.knob-half', { hasText: new RegExp(`^${axis}$`) }).click();
+  }
+  await page.locator('.element-petal-btn.el-kim').click();
+  await page.locator('.bien-chung-ledger .btn-cinnabar').click();
+
+  await goRoom(page, 'Dược Các');
+  await page.getByRole('button', { name: /Bốc Cổ Phương/ }).click();
+  await page.locator('.formula-quick-item.is-custom', { hasText: 'Giải cảm nhà ta' }).click();
+  await goRoom(page, 'Nội Các');
+  await page.getByRole('button', { name: /Dập Ấn Chu Sa/ }).click();
+
+  await expect(page.locator('.achievement-toast', { hasText: 'Phương Tự Lập Thành Gia Truyền' })).toBeVisible();
+  expect((await progress(page)).customFormulas[0].cures).toBe(3);
+});
+
 test('a poor prescription brings the patient back for tái khám with a letter', async ({ page }) => {
   await enterClinic(page);
   await goRoom(page, 'Dược Các');

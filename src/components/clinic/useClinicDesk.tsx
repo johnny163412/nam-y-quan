@@ -13,7 +13,7 @@ import {
   progressionSign
 } from '../../engine/tcmEngine';
 import { planFollowUp } from '../../engine/followUp';
-import { CaseLedgerEntry, CustomFormula, DecoctionChoice, EvaluationResult, PatientCase, PendingFollowUp, PrescriptionSlots } from '../../types/tcm';
+import { CaseLedgerEntry, CustomFormula, DecoctionChoice, EvaluationResult, PatientCase, PendingFollowUp, PrescriptionSlots, SlotPaoZhi } from '../../types/tcm';
 import { SOLAR_WEATHER, WATCH_LIGHT } from './clinicConstants';
 import { useDecoction } from './useDecoction';
 import { useExamination } from './useExamination';
@@ -30,7 +30,7 @@ export interface ClinicDeskProps {
   songAnClearedIds: string[];
   discoveredFormulas: string[];
   customFormulas: CustomFormula[];
-  onSaveCustomFormula: (name: string, slots: PrescriptionSlots) => void;
+  onSaveCustomFormula: (name: string, slots: PrescriptionSlots, paoZhi: SlotPaoZhi, weights: Record<string, number>) => void;
   freshHerbIds: string[];
   gardenGrowth: Record<string, number>;
   mentorDismissed: boolean;

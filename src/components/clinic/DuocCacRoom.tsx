@@ -138,7 +138,7 @@ export const DuocCacRoom: React.FC<{ ctx: ClinicCtx }> = ({ ctx }) => {
           onApplyFormula={handleApplyFormula}
           customFormulas={customFormulas}
           onApplyCustom={handleApplyCustom}
-          onSaveCustom={(name) => onSaveCustomFormula(name, slots)}
+          onSaveCustom={(name) => onSaveCustomFormula(name, slots, slotPaoZhi, weights)}
         />
 
         <PaoZhiRig

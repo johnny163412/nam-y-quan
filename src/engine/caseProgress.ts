@@ -1,5 +1,5 @@
 import { SONG_AN_PAIRS } from '../data/cases';
-import { CaseLedgerEntry, CustomFormula, DecoctionChoice, EvaluationResult, PatientCase, PrescriptionSlots, UserProgress } from '../types/tcm';
+import { CaseLedgerEntry, CustomFormula, DecoctionChoice, EvaluationResult, PatientCase, PrescriptionSlots, SlotPaoZhi, UserProgress } from '../types/tcm';
 import { computeRank, recordMistakes } from './examEngine';
 import { planFollowUp } from './followUp';
 
@@ -16,10 +16,18 @@ const herbKey = (slots: PrescriptionSlots) =>
   Object.values(slots).filter(Boolean).sort().join('+');
 
 /** Saves the current herbs under a name; the same herb set is renamed, not duplicated. Newest first, capped. */
-export function saveCustomFormula(list: CustomFormula[], name: string, slots: PrescriptionSlots): CustomFormula[] {
+export function saveCustomFormula(
+  list: CustomFormula[],
+  name: string,
+  slots: PrescriptionSlots,
+  paoZhi: SlotPaoZhi = {},
+  weights: Record<string, number> = {}
+): CustomFormula[] {
   const key = herbKey(slots);
   const same = list.find((f) => herbKey(f.slots) === key);
-  const saved: CustomFormula = { id: same?.id ?? `tu-lap-${Date.now()}`, name, slots: { ...slots }, cures: same?.cures ?? 0 };
+  // only the weighings of the herbs actually in the slots
+  const kept = Object.fromEntries(Object.entries(weights).filter(([k]) => slots[k.split(':')[0] as keyof PrescriptionSlots] === k.split(':')[1]));
+  const saved: CustomFormula = { id: same?.id ?? `tu-lap-${Date.now()}`, name, slots: { ...slots }, paoZhi: { ...paoZhi }, weights: kept, cures: same?.cures ?? 0 };
   return [saved, ...list.filter((f) => f !== same)].slice(0, MAX_CUSTOM_FORMULAS);
 }
 

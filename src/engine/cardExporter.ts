@@ -1,4 +1,4 @@
-import { ConstitutionProfile, EvaluationResult, PatientCase } from '../types/tcm';
+import { ConstitutionProfile, CustomFormula, EvaluationResult, PatientCase } from '../types/tcm';
 
 function wrapLines(
   ctx: CanvasRenderingContext2D,
@@ -233,6 +233,39 @@ export async function downloadOutcomeCertificatePng(
   }
 
   triggerCanvasDownload(canvas, `nam-y-quan-bang-khen-${patientCase.id}.png`);
+}
+
+/** A 1080x1350 card for a self-made formula; `herbLines` are already worded ("Quân dược: Tía tô · 4 tiền · Sao vàng"). */
+export function downloadCustomFormulaCardPng(formula: CustomFormula, herbLines: string[], giaTruyen: boolean): void {
+  if (typeof document === 'undefined') return;
+  const canvas = document.createElement('canvas');
+  canvas.width = 1080;
+  canvas.height = 1350;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  drawParchmentCardBase(ctx, 1080, 1350, giaTruyen ? 'Bài Thuốc Gia Truyền' : 'Phương Tự Lập', formula.name);
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#6B261C';
+  ctx.font = 'italic 28px Georgia, "Times New Roman", serif';
+  ctx.fillText(`Đã chữa khỏi ${formula.cures} bệnh nhân tại Tuệ Tâm Đường`, 540, 350);
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = 'rgba(255, 250, 238, 0.78)';
+  ctx.fillRect(105, 405, 870, 80 + herbLines.length * 70);
+  ctx.strokeStyle = '#9C6B30';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(105, 405, 870, 80 + herbLines.length * 70);
+
+  ctx.fillStyle = '#7C4D21';
+  ctx.font = '700 23px Georgia, "Times New Roman", serif';
+  ctx.fillText('QUÂN · THẦN · TÁ · SỨ', 135, 450);
+  ctx.fillStyle = '#2B1A0D';
+  ctx.font = '700 30px Georgia, "Times New Roman", serif';
+  herbLines.forEach((l, i) => ctx.fillText(l, 135, 510 + i * 70));
+
+  triggerCanvasDownload(canvas, `nam-y-quan-phuong-${formula.id}.png`);
 }
 
 export function downloadConstitutionCardPng(
