@@ -245,7 +245,7 @@ export const TuDoanTheChat: React.FC<TuDoanTheChatProps> = ({
               type="button"
               className="btn-secondary"
               onClick={() =>
-                downloadConstitutionCardPng(
+                void downloadConstitutionCardPng(
                   evaluation.primary,
                   evaluation.secondary ?? null,
                   evaluation.primary.recommendedHerbIds

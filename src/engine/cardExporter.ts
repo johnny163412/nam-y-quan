@@ -134,6 +134,35 @@ function triggerCanvasDownload(canvas: HTMLCanvasElement, filename: string) {
   a.click();
 }
 
+async function drawSubtleWatermarkArt(
+  ctx: CanvasRenderingContext2D,
+  src: string,
+  x: number,
+  y: number,
+  maxW: number,
+  maxH: number,
+  alpha = 0.2
+): Promise<void> {
+  const art = new Image();
+  art.src = src;
+  const loaded = await art.decode().then(() => true, () => false);
+  if (!loaded || art.naturalWidth <= 0 || art.naturalHeight <= 0) return;
+  const srcX = art.naturalWidth * 0.04;
+  const srcY = art.naturalHeight * 0.08;
+  const srcW = art.naturalWidth * 0.92;
+  const srcH = art.naturalHeight * 0.84;
+  const scale = Math.min(maxW / srcW, maxH / srcH);
+  const drawW = srcW * scale;
+  const drawH = srcH * scale;
+  const drawX = x + (maxW - drawW) / 2;
+  const drawY = y + (maxH - drawH) / 2;
+  ctx.save();
+  ctx.globalCompositeOperation = 'multiply';
+  ctx.globalAlpha = alpha;
+  ctx.drawImage(art, srcX, srcY, srcW, srcH, drawX, drawY, drawW, drawH);
+  ctx.restore();
+}
+
 export async function downloadOutcomeCertificatePng(
   patientCase: PatientCase,
   result: EvaluationResult,
@@ -153,6 +182,9 @@ export async function downloadOutcomeCertificatePng(
     'Sắc Phong Luận Trị Y Án',
     `${patientCase.patientName} (${patientCase.age}t)`
   );
+
+  // Subtle ink-wash watercolor accent beneath the certificate content
+  await drawSubtleWatermarkArt(ctx, './art/scenes/formula-scroll-art.webp', 100, 790, 880, 410, 0.16);
 
   // Score medallion box
   ctx.fillStyle = result.passed ? 'rgba(35, 87, 76, 0.12)' : 'rgba(158, 38, 28, 0.12)';
@@ -300,12 +332,12 @@ export async function downloadCustomFormulaCardPng(
   triggerCanvasDownload(canvas, `nam-y-quan-phuong-${formula.id}.png`);
 }
 
-export function downloadConstitutionCardPng(
+export async function downloadConstitutionCardPng(
   primary: ConstitutionProfile,
   secondary: ConstitutionProfile | null,
   herbNames: string[],
   acupointNames: string[]
-): void {
+): Promise<void> {
   if (typeof document === 'undefined') return;
   const canvas = document.createElement('canvas');
   canvas.width = 1080;
@@ -320,6 +352,9 @@ export function downloadConstitutionCardPng(
     'Sắc Phong Thể Chất Dưỡng Sinh',
     primary.name
   );
+
+  // Subtle ink-wash watercolor accent beneath the constitution advice
+  await drawSubtleWatermarkArt(ctx, './art/scenes/formula-scroll-art.webp', 100, 780, 880, 410, 0.15);
 
   ctx.textAlign = 'center';
   ctx.fillStyle = '#6B261C';
