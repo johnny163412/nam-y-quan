@@ -22,25 +22,23 @@ interface SmokeSource {
 
 const ROOMS: Record<RoomKey, { deep?: boolean; fullBase?: boolean; lights: SceneLight[]; smoke?: SmokeSource[]; bamboo?: boolean }> = {
   'tien-duong': {
-    deep: true,
+    fullBase: true,
     lights: [
-      { kind: 'lamp', x: 17.8, y: 53.5, r: 30, layer: 'near' },
+      { kind: 'lamp', x: 23.6, y: 69.8, r: 28, layer: 'near' },
       // the lamp's pool of light on the desk top; same index-0 timing, so it flickers with the flame
-      { kind: 'pool', x: 22, y: 80, r: 44, layer: 'near' }
+      { kind: 'pool', x: 25.5, y: 84, r: 40, layer: 'near' }
     ],
     bamboo: true,
     smoke: [
-      { x: 84.8, y: 70, size: 's' }, // tea cup
-      { x: 96.4, y: 70.5, size: 's' } // teapot spout
+      { x: 68.8, y: 78.0, size: 's' }, // tea cup
+      { x: 71.0, y: 75.0, size: 's' } // teapot spout
     ]
   },
   'duoc-cac': {
+    fullBase: true,
     lights: [
-      { kind: 'lantern', x: 25.8, y: 18.1, r: 26, layer: 'base' },
-      { kind: 'lantern', x: 77.7, y: 17.4, r: 26, layer: 'base' },
-      { kind: 'lantern', x: 11.9, y: 38.9, r: 12, layer: 'base' },
-      { kind: 'lantern', x: 79.3, y: 38.2, r: 10, layer: 'base' },
-      { kind: 'lantern', x: 91.8, y: 36.4, r: 12, layer: 'base' }
+      { kind: 'lantern', x: 18.4, y: 26.2, r: 28, layer: 'base' },
+      { kind: 'lantern', x: 81.6, y: 26.2, r: 28, layer: 'base' }
     ]
   },
   'noi-cac': {
