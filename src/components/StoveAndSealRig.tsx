@@ -126,7 +126,7 @@ export const StoveAndSealRig: React.FC<StoveAndSealRigProps> = ({
           />
           <span
             className="room-smoke is-l kettle-steam"
-            style={{ '--x': '72%', '--y': '54%', opacity: steam, '--smoke-dur': `${5.6 - steam * 2.4}s` } as React.CSSProperties}
+            style={{ '--x': '47.8%', '--y': '41.5%', opacity: steam, '--smoke-dur': `${5.6 - steam * 2.4}s` } as React.CSSProperties}
             aria-hidden="true"
           >
             <i />
