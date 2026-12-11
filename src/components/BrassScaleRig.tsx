@@ -555,7 +555,7 @@ export const BrassScaleRig: React.FC<BrassScaleRigProps> = ({
               />
               {panHerb && (
                 <foreignObject x={hook.x - 36} y={hook.y + 78} width="72" height="64">
-                  <div className="steelyard-pan-herb">
+                  <div key={`${panRole}-${panHerb.id}`} className="steelyard-pan-herb is-dropped">
                     <BotanicalSvg herbId={panHerb.id} motif={panHerb.motif} size={58} bare />
                   </div>
                 </foreignObject>

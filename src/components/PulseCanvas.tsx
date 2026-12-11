@@ -269,11 +269,21 @@ export const PulseCanvas: React.FC<PulseCanvasProps> = ({
                     title={`Bộ ${fz.title} (${fz.organ})`}
                   >
                     {isAct && (
-                      <span
-                        className="hotspot-ripple-ring"
-                        style={{ animationDuration: `${Math.max(0.45, 60 / pulse.bpm)}s` }}
-                        aria-hidden="true"
-                      />
+                      <>
+                        <span
+                          className={`hotspot-ripple-ring ${pressing ? 'is-pressing-ring' : ''}`}
+                          style={{ animationDuration: `${Math.max(0.45, 60 / pulse.bpm)}s` }}
+                          aria-hidden="true"
+                        />
+                        <span
+                          className={`hotspot-ripple-ring is-secondary ${pressing ? 'is-pressing-ring' : ''}`}
+                          style={{
+                            animationDuration: `${Math.max(0.45, 60 / pulse.bpm)}s`,
+                            animationDelay: `${Math.max(0.18, 24 / pulse.bpm)}s`
+                          }}
+                          aria-hidden="true"
+                        />
+                      </>
                     )}
                     <span className="hotspot-dot" />
                     <span className="hotspot-pill">{fz.title}</span>

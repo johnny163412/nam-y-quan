@@ -35,7 +35,12 @@ export const TitleGateScreen: React.FC<TitleGateScreenProps> = ({
         className="title-gate-bg"
       />
       <div className="title-gate-vignette" aria-hidden="true" />
+      <div className="title-gate-mist" aria-hidden="true" />
       <div className="title-gate-lantern-glow" aria-hidden="true" />
+      <span className="title-lantern-orb is-outer" aria-hidden="true" />
+      <span className="title-lantern-orb is-inner" aria-hidden="true" />
+      <div className="title-gate-curtain is-left" aria-hidden="true" />
+      <div className="title-gate-curtain is-right" aria-hidden="true" />
       <AmbientParticlesCanvas mode="sunbeams" />
 
       {/* Hanging calligraphy scroll: brush title, lạc khoản seal, two ways in */}

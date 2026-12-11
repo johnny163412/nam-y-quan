@@ -7391,3 +7391,287 @@ button {
     right: auto;
   }
 }
+
+/* ============================================================================
+   ANIMATION & TACTILE JUICE UPGRADE SUITE (60fps, prefers-reduced-motion safe)
+   ============================================================================ */
+
+/* 1. Title Gate: Living Lantern Orbs, Drifting Mountain Mist & Bamboo Curtain Parting */
+.title-gate-overlay.is-opening .title-gate-bg {
+  transform: scale(1.07);
+  transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.title-gate-mist {
+  position: absolute;
+  left: -12%;
+  top: 38%;
+  width: 62%;
+  height: 44%;
+  pointer-events: none;
+  z-index: 2;
+  background: radial-gradient(ellipse 68% 54% at 38% 55%, rgba(244, 236, 218, 0.28) 0%, rgba(226, 232, 224, 0.12) 48%, transparent 76%);
+  filter: blur(18px);
+  animation: titleMistDrift 14s ease-in-out infinite alternate;
+}
+
+@keyframes titleMistDrift {
+  0% {
+    transform: translate3d(-3%, 2%, 0) scale(1);
+    opacity: 0.62;
+  }
+  100% {
+    transform: translate3d(7%, -3%, 0) scale(1.08);
+    opacity: 0.92;
+  }
+}
+
+.title-lantern-orb {
+  position: absolute;
+  pointer-events: none;
+  z-index: 3;
+  border-radius: 50%;
+  mix-blend-mode: screen;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(255, 222, 146, 0.72) 0%, rgba(255, 166, 72, 0.34) 42%, transparent 74%);
+  animation: titleLanternFlicker 3.6s ease-in-out infinite;
+}
+
+.title-lantern-orb.is-outer {
+  left: 23.1%;
+  top: 33.4%;
+  width: 24vw;
+  height: 24vw;
+  max-width: 290px;
+  max-height: 290px;
+}
+
+.title-lantern-orb.is-inner {
+  left: 63%;
+  top: 34%;
+  width: 26vw;
+  height: 26vw;
+  max-width: 310px;
+  max-height: 310px;
+  animation-delay: -1.4s;
+  animation-duration: 4.1s;
+}
+
+@keyframes titleLanternFlicker {
+  0%, 100% {
+    opacity: 0.62;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+  45% {
+    opacity: 0.92;
+    transform: translate(-50%, -50%) scale(1.05);
+  }
+  72% {
+    opacity: 0.74;
+    transform: translate(-50%, -50%) scale(0.99);
+  }
+}
+
+.title-gate-curtain {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 52%;
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(64, 42, 22, 0.86) 0px,
+    rgba(96, 66, 36, 0.88) 4px,
+    rgba(32, 20, 10, 0.92) 6px,
+    rgba(32, 20, 10, 0.92) 9px
+  );
+  transition: transform 540ms cubic-bezier(0.22, 1, 0.36, 1), opacity 360ms ease;
+}
+
+.title-gate-curtain.is-left {
+  left: 0;
+  transform: translateX(-104%);
+}
+
+.title-gate-curtain.is-right {
+  right: 0;
+  transform: translateX(104%);
+}
+
+.title-gate-overlay.is-opening .title-gate-curtain.is-left {
+  opacity: 0.82;
+  animation: curtainSweepLeft 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.title-gate-overlay.is-opening .title-gate-curtain.is-right {
+  opacity: 0.82;
+  animation: curtainSweepRight 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes curtainSweepLeft {
+  0% { transform: translateX(0); opacity: 0.72; }
+  100% { transform: translateX(-105%); opacity: 0; }
+}
+
+@keyframes curtainSweepRight {
+  0% { transform: translateX(0); opacity: 0.72; }
+  100% { transform: translateX(105%); opacity: 0; }
+}
+
+/* 2. Tabletop Desk Weighted Lift & Herb-to-Scale Parabolic Drop */
+.tabletop-tool-btn {
+  transition: transform 240ms cubic-bezier(0.22, 1.35, 0.36, 1), filter 220ms ease;
+}
+
+.tabletop-tool-btn:hover {
+  transform: translateY(-6px) scale(1.05);
+}
+
+.tabletop-tool-btn:hover .tabletop-tool-art {
+  filter: drop-shadow(0 12px 10px rgba(14, 7, 2, 0.52)) drop-shadow(0 0 12px rgba(255, 198, 112, 0.42));
+}
+
+.tabletop-tool-btn.active {
+  transform: translateY(-8px) scale(1.07);
+}
+
+.tabletop-tool-btn.active .tabletop-tool-art {
+  filter: drop-shadow(0 14px 12px rgba(14, 7, 2, 0.58)) drop-shadow(0 0 16px rgba(255, 206, 118, 0.62));
+}
+
+.steelyard-pan-herb.is-dropped {
+  animation: herbDropIntoPan 420ms cubic-bezier(0.22, 1.32, 0.36, 1) both;
+}
+
+@keyframes herbDropIntoPan {
+  0% {
+    opacity: 0;
+    transform: translateY(-34px) scale(0.72) rotate(-14deg);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(3px) scale(1.06) rotate(4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+}
+
+/* 3. Pulse Concentric Heartbeat Ripples, PaoZhi Radial Spark Burst & Stove Golden Aroma */
+.hotspot-ripple-ring.is-secondary {
+  border-color: rgba(235, 188, 102, 0.72);
+}
+
+.hotspot-ripple-ring.is-pressing-ring {
+  border-width: 2.5px;
+  box-shadow: 0 0 12px rgba(212, 68, 48, 0.55);
+}
+
+.craft-bead.is-lit {
+  animation: craftBeadPop 320ms cubic-bezier(0.22, 1.48, 0.36, 1) both;
+}
+
+@keyframes craftBeadPop {
+  0% { transform: scale(0.5); }
+  70% { transform: scale(1.32); }
+  100% { transform: scale(1); }
+}
+
+.paozhi-hit-burst {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: 0;
+  height: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.paozhi-hit-burst i {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffe8a6 0%, #d9822b 100%);
+  box-shadow: 0 0 8px rgba(255, 204, 102, 0.85);
+  animation: paozhiSparkFly 380ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.paozhi-hit-burst.is-gia-dap i {
+  background: radial-gradient(circle, #eef6d6 0%, #86a856 100%);
+  box-shadow: 0 0 7px rgba(176, 214, 118, 0.75);
+}
+
+.paozhi-hit-burst i:nth-child(1) { --dx: -46px; --dy: -28px; }
+.paozhi-hit-burst i:nth-child(2) { --dx: 48px; --dy: -24px; }
+.paozhi-hit-burst i:nth-child(3) { --dx: -34px; --dy: -54px; }
+.paozhi-hit-burst i:nth-child(4) { --dx: 36px; --dy: -52px; }
+.paozhi-hit-burst i:nth-child(5) { --dx: -56px; --dy: 6px; }
+.paozhi-hit-burst i:nth-child(6) { --dx: 54px; --dy: 10px; }
+
+@keyframes paozhiSparkFly {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(1.25);
+  }
+}
+
+.hearth-photo-stage.is-matched-heat {
+  box-shadow: 0 0 26px rgba(235, 192, 104, 0.44), inset 0 0 22px rgba(72, 168, 134, 0.24);
+  transition: box-shadow 360ms ease;
+}
+
+.hearth-photo-stage.is-matched-heat .kettle-steam i {
+  background: radial-gradient(circle, rgba(255, 240, 190, 0.82) 0%, rgba(162, 224, 198, 0.34) 52%, transparent 74%);
+}
+
+/* 4. Antique Scroll-Unfurl Modal Entrances */
+.modal-backdrop {
+  animation: modalBackdropIn 220ms ease-out both;
+}
+
+.modal-backdrop > .woodblock-sheet,
+.modal-backdrop > .village-map-modal,
+.modal-backdrop > .achievement-cabinet-modal {
+  animation: scrollUnfurlIn 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: center top;
+}
+
+@keyframes modalBackdropIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes scrollUnfurlIn {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.965);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .title-gate-mist,
+  .title-lantern-orb,
+  .title-gate-curtain,
+  .steelyard-pan-herb.is-dropped,
+  .craft-bead.is-lit,
+  .paozhi-hit-burst i,
+  .modal-backdrop,
+  .modal-backdrop > .woodblock-sheet,
+  .modal-backdrop > .village-map-modal,
+  .modal-backdrop > .achievement-cabinet-modal {
+    animation: none !important;
+    transition: none !important;
+  }
+}

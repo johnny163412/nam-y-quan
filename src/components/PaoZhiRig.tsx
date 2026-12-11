@@ -232,6 +232,11 @@ export const PaoZhiRig: React.FC<PaoZhiRigProps> = ({
                   <div className="honey-amber-glaze-wash" aria-hidden="true" />
                 )}
                 <div className="closeup-art-vignette" aria-hidden="true" />
+                {craftSession.shaking && (
+                  <div className={`paozhi-hit-burst is-${craftSession.method}`} aria-hidden="true">
+                    <i /><i /><i /><i /><i /><i />
+                  </div>
+                )}
                 <ApothecaryVfxCanvas
                   mode={
                     craftSession.method === 'gia-dap'

@@ -102,7 +102,7 @@ export const StoveAndSealRig: React.FC<StoveAndSealRigProps> = ({
       {/* Pure Hand-Painted Terracotta Stove + 60fps Volumetric Steam & Coal Spark Canvas */}
       <div className={`live-hearth-stage fire-${fire} ${fanBlowing ? 'is-fanning' : ''}`}>
         <div
-          className={`hearth-photo-stage is-swipeable-hearth ${fanGesture ? 'is-waving-fan' : ''}`}
+          className={`hearth-photo-stage is-swipeable-hearth ${fanGesture ? 'is-waving-fan' : ''} ${isMatched ? 'is-matched-heat' : ''}`}
           onPointerDown={handleHearthPointerDown}
           onPointerMove={handleHearthPointerMove}
           onPointerUp={handleHearthPointerEnd}
