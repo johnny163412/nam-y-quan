@@ -42,7 +42,7 @@ export const HealerHandOverlay: React.FC<HealerHandOverlayProps> = ({ scoop, onC
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const totalMs = prefersReduced ? 120 : 980;
+    const totalMs = prefersReduced ? 120 : 680;
     const start = performance.now();
     let rafId = 0;
 

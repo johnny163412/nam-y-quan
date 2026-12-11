@@ -195,15 +195,22 @@ export const MeridianBodyMap: React.FC<MeridianBodyMapProps> = ({
                   <g key={`arc-${ptA.id}-${ptB.id}`}>
                     <path
                       d={d}
-                      stroke={moxaEnabled ? 'rgba(255, 162, 68, 0.45)' : 'rgba(92, 224, 186, 0.42)'}
+                      className="meridian-qi-arc-glow"
+                      stroke={moxaEnabled ? 'rgba(255, 178, 82, 0.38)' : 'rgba(92, 224, 186, 0.36)'}
+                      strokeWidth="8.5"
+                      strokeLinecap="round"
+                    />
+                    <path
+                      d={d}
+                      stroke={moxaEnabled ? 'rgba(255, 162, 68, 0.55)' : 'rgba(92, 224, 186, 0.52)'}
                       strokeWidth="4.2"
                       strokeLinecap="round"
                     />
                     <path
                       d={d}
                       className="meridian-qi-arc-flow"
-                      stroke={moxaEnabled ? '#FFD479' : '#B8FFF0'}
-                      strokeWidth="2.1"
+                      stroke={moxaEnabled ? '#FFE49C' : '#D4FFF5'}
+                      strokeWidth="2.2"
                       strokeLinecap="round"
                     />
                   </g>

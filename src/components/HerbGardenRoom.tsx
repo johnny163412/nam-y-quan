@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { HERB_MAP } from '../data/herbs';
 import { apothecaryAudio } from '../engine/audio';
 import { BotanicalSvg } from './svg/BotanicalSvg';
@@ -166,6 +167,16 @@ export const HerbGardenRoom: React.FC<HerbGardenRoomProps> = ({
   const [wateringId, setWateringId] = useState<string | null>(null);
   const [harvestingId, setHarvestingId] = useState<string | null>(null);
   const [basketBounce, setBasketBounce] = useState(false);
+  const basketRef = useRef<HTMLDivElement | null>(null);
+  const [flyingLeaf, setFlyingLeaf] = useState<{
+    key: number;
+    herbId: string;
+    motif: (typeof HERB_MAP)[string]['motif'];
+    fromX: number;
+    fromY: number;
+    dx: number;
+    dy: number;
+  } | null>(null);
 
   const visiblePlots = useMemo(
     () => (zoneFilter === 'all' ? GARDEN_PLOTS : GARDEN_PLOTS.filter((p) => p.zone === zoneFilter)),
@@ -188,10 +199,22 @@ export const HerbGardenRoom: React.FC<HerbGardenRoomProps> = ({
     window.setTimeout(() => setWateringId(null), 850);
   };
 
-  const handleHarvestClick = (herbId: string) => {
+  const handleHarvestClick = (herbId: string, evt?: React.MouseEvent<HTMLButtonElement>) => {
     apothecaryAudio.playHerbSnip();
     setHarvestingId(herbId);
     onHarvestPlot(herbId);
+    const herb = HERB_MAP[herbId];
+    if (herb && evt && basketRef.current && typeof window !== 'undefined') {
+      const fromRect = evt.currentTarget.getBoundingClientRect();
+      const toRect = basketRef.current.getBoundingClientRect();
+      const fromX = fromRect.left + fromRect.width * 0.5;
+      const fromY = fromRect.top;
+      const toX = toRect.left + 36;
+      const toY = toRect.top + toRect.height * 0.45;
+      const key = Date.now();
+      setFlyingLeaf({ key, herbId, motif: herb.motif, fromX, fromY, dx: toX - fromX, dy: toY - fromY });
+      window.setTimeout(() => setFlyingLeaf((cur) => (cur && cur.key === key ? null : cur)), 620);
+    }
     window.setTimeout(() => setBasketBounce(true), 420);
     window.setTimeout(() => {
       setHarvestingId((cur) => (cur === herbId ? null : cur));
@@ -232,7 +255,7 @@ export const HerbGardenRoom: React.FC<HerbGardenRoomProps> = ({
             <div className="muted-note" style={{ fontSize: '0.73rem' }}>Cắt ngọn non giàu tinh dầu khi đạt 3/3</div>
           </div>
         </div>
-        <div className={`garden-tool-card basket-card ${basketBounce ? 'is-catching' : ''}`}>
+        <div ref={basketRef} className={`garden-tool-card basket-card ${basketBounce ? 'is-catching' : ''}`}>
           <img src="./art/tools/bamboo-basket.webp" alt="Giỏ mây tre đan đựng lá tươi" className="garden-tool-thumb" />
           <div style={{ flex: 1, minWidth: 0 }}>
             <strong>Giỏ Mây Tre Đan ({freshHerbIds.length})</strong>
@@ -271,7 +294,7 @@ export const HerbGardenRoom: React.FC<HerbGardenRoomProps> = ({
       </p>
 
       <div className="garden-plots-grid">
-        {visiblePlots.map((plot) => {
+        {visiblePlots.map((plot, idx) => {
           const herb = HERB_MAP[plot.herbId];
           if (!herb) return null;
           const growth = Math.max(0, Math.min(3, gardenGrowth[plot.herbId] ?? 1));
@@ -299,7 +322,15 @@ export const HerbGardenRoom: React.FC<HerbGardenRoomProps> = ({
                     </div>
                   </div>
                 )}
-                <div className={`garden-plant-sway stage-${growth}`}>
+                <div
+                  className={`garden-plant-sway stage-${growth}`}
+                  style={
+                    {
+                      '--sway-delay': `${-((idx * 0.53) % 3.6).toFixed(2)}s`,
+                      '--sway-dur': `${(3.1 + (idx % 4) * 0.48).toFixed(2)}s`
+                    } as React.CSSProperties
+                  }
+                >
                   <BotanicalSvg herbId={herb.id} motif={herb.motif} size={64} />
                 </div>
                 <div className="garden-terracotta-rim" aria-hidden="true" />
@@ -340,7 +371,7 @@ export const HerbGardenRoom: React.FC<HerbGardenRoomProps> = ({
                     className={isReady && !hasFreshInBasket ? 'btn-cinnabar' : 'btn-secondary'}
                     style={{ padding: '4px 10px', fontSize: '0.76rem' }}
                     disabled={!isReady || hasFreshInBasket}
-                    onClick={() => handleHarvestClick(plot.herbId)}
+                    onClick={(e) => handleHarvestClick(plot.herbId, e)}
                   >
                     {hasFreshInBasket ? 'Đã có trong giỏ' : isReady ? 'Hái lá tươi' : 'Chờ lớn đủ 3/3'}
                   </button>
@@ -350,6 +381,26 @@ export const HerbGardenRoom: React.FC<HerbGardenRoomProps> = ({
           );
         })}
       </div>
+      {flyingLeaf &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            key={flyingLeaf.key}
+            className="flying-garden-leaf"
+            style={
+              {
+                left: `${flyingLeaf.fromX}px`,
+                top: `${flyingLeaf.fromY}px`,
+                '--fly-dx': `${flyingLeaf.dx}px`,
+                '--fly-dy': `${flyingLeaf.dy}px`
+              } as React.CSSProperties
+            }
+            aria-hidden="true"
+          >
+            <BotanicalSvg herbId={flyingLeaf.herbId} motif={flyingLeaf.motif} size={42} bare />
+          </div>,
+          document.body
+        )}
     </div>
   );
 };

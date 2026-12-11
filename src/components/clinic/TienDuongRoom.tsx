@@ -65,6 +65,7 @@ export const TienDuongRoom: React.FC<{ ctx: ClinicCtx }> = ({ ctx }) => {
         <RoomBackdrop room="tien-duong" night={watchLight.lamp} healthTinted weather={roomWeather} />
         <div className={`watch-light ${watchLight.lamp ? "is-lamplit" : ""}`} aria-hidden="true" />
         <div className="spatial-bg-vignette" />
+        {selectedCase.crisis && <div className="crisis-lightning-flash" aria-hidden="true" />}
         {solarWeather !== 'rain' && <AmbientParticlesCanvas key={solarWeather} mode={solarWeather} />}
         {hoanhPhi.length > 0 && (
           <div
@@ -84,7 +85,7 @@ export const TienDuongRoom: React.FC<{ ctx: ClinicCtx }> = ({ ctx }) => {
         <div className="spatial-patient-stage">
           <div className="stage-patient-centerpiece">
             {/* the patient sits across the desk from you, lit by the oil lamp on the left; the lower body dissolves into shadow like an ink-wash figure */}
-            <div className="patient-at-desk" aria-hidden="true">
+            <div key={selectedCase.id} className="patient-at-desk is-entering" aria-hidden="true">
               <VillagerPortrait
                 patientCase={selectedCase}
                 size="stage"
